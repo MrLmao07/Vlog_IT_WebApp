@@ -1,0 +1,29 @@
+.input-wrapper {
+    height: 50px;
+    width: 75%;
+
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+
+    border-bottom: 1px solid white;
+}
+
+input {
+    height: 50%;
+    width: 80%;
+    border: none;
+    background: none;
+    color: white;
+}
+
+input[type="text"]::placeholder {
+    font-family: "Montserrat", sans-serif;
+    font-size: 15px;
+    color: white;
+    opacity: 1;
+}
+
+img {
+    height: 30px;
+}

@@ -1,4 +1,22 @@
 .container {
-  border: 10px solid red;
-  height: 100vh;
+  display: flex;
+  background-image: url('./assets/background-uri/homepage_nelogat_pc.png');
+  background-size: 100% auto;
+  background-repeat: no-repeat;
+  min-height: 100vh;
+
+  justify-content: center;
+  align-items: center;
+}
+
+@media (max-width: 1180px) {
+    .container {
+      background-image: url('./assets/background-uri/homepage_nelogat_mediu.png');
+    }
+}
+
+@media (max-width: 600px) {
+    .container {
+      background-image: url('./assets/background-uri/homepage_nelogat_mobil.png');
+    }
 }
