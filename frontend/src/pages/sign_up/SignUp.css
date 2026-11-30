@@ -5,6 +5,11 @@
     min-height: 100vh;
     width: 100%;
     gap: 8vh;
+
+    background-image: url('../../assets/background-uri/homepage_nelogat_pc.png');
+    background-size: 100% auto;
+    background-repeat: no-repeat;
+    min-height: 100vh;
 }
 
 .Navbar {
@@ -87,7 +92,7 @@
     font-family: "Montserrat", sans-serif;
     font-optical-sizing: auto;
     font-weight: 700;
-    font-size: 35px;
+    font-size: 30px;
     line-height: 100%;
 
     padding: 0px 20px 0px 20px;
@@ -101,6 +106,26 @@
     height: 50%;
     justify-content: space-around;
 }
+
+.inputs-wrapper input {
+    font-family: "Montserrat", sans-serif;
+    font-size: 15px;
+    color: white;
+    opacity: 1;
+    caret-color: white;
+}
+
+.inputs-wrapper input:-webkit-autofill,
+.inputs-wrapper input:-webkit-autofill:hover,
+.inputs-wrapper input:-webkit-autofill:focus,
+.inputs-wrapper input:-webkit-autofill:active {
+    -webkit-text-fill-color: white !important;
+    caret-color: white;
+    font-family: "Montserrat", sans-serif !important;
+    font-size: 15px !important;
+    transition: background-color 9999s ease-in-out 0s;
+}
+
 .button-wrapper {
     display: flex;
     justify-content: center;
@@ -125,6 +150,11 @@ button {
 
 button:hover {
     background-color: #252525;
+}
+
+button:active {
+    background-color: #181818;
+    transform: scale(0.96);
 }
 
 .hamburger {
@@ -156,12 +186,20 @@ button:hover {
 }
 
 @media (max-width: 1180px) {
+    .page-container {
+      background-image: url('../../assets/background-uri/homepage_nelogat_mediu.png');
+    }
+
     .Signup-container {
         width: 50vw;
     }
 }
 
 @media (max-width: 600px) {
+    .page-container {
+      background-image: url('../../assets/background-uri/homepage_nelogat_mobil.png');
+    }
+
     .Signup-container {
         width: 85vw;
     }

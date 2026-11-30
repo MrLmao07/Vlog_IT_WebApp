@@ -9,21 +9,24 @@
     border-bottom: 1px solid white;
 }
 
-input {
+.input-wrapper input {
     height: 50%;
     width: 80%;
     border: none;
+    outline: none;
     background: none;
     color: white;
+    font-family: "Montserrat", sans-serif;
+    font-size: 15px;
 }
 
-input[type="text"]::placeholder {
+.input-wrapper input::placeholder {
     font-family: "Montserrat", sans-serif;
     font-size: 15px;
     color: white;
     opacity: 1;
 }
 
-img {
+.input-wrapper > img {
     height: 30px;
 }
