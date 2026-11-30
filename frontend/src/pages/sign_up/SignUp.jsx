@@ -56,7 +56,8 @@ export default function SignUpPage() {
             if (vbl.ok) {
                 alert("Cont creat cu succes!");
             } else {
-                alert("Eroare la trimiterea datelor către server.");
+                const data = await vbl.json().catch(() => null);
+                alert(data?.error || "Eroare la trimiterea datelor către server.");
             }
         } catch (error) {
             console.error(error);

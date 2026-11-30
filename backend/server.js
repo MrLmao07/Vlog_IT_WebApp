@@ -41,11 +41,38 @@ app.post("/user-post", async (req, res) => {
         return res.status(400).json({ error: "Adresa de e-mail nu este validă." });
     }
 
+    const trimmedName = name.trim();
+    const trimmedPhone = telephone.trim();
+    const trimmedEmail = email.trim().toLowerCase();
+
     try {
+        const escapedName = trimmedName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const escapedEmail = trimmedEmail.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+        const existingUser = await userModel.findOne({
+            $or: [
+                { name: { $regex: new RegExp(`^${escapedName}$`, "i") } },
+                { telephone: trimmedPhone },
+                { email: { $regex: new RegExp(`^${escapedEmail}$`, "i") } }
+            ]
+        });
+
+        if (existingUser) {
+            if (existingUser.email.toLowerCase() === trimmedEmail) {
+                return res.status(409).json({ error: "Această adresă de e-mail este deja folosită." });
+            }
+            if (existingUser.telephone === trimmedPhone) {
+                return res.status(409).json({ error: "Acest număr de telefon este deja folosit." });
+            }
+            if (existingUser.name.toLowerCase() === trimmedName.toLowerCase()) {
+                return res.status(409).json({ error: "Acest nume este deja folosit." });
+            }
+        }
+
         await userModel.create({
-            name: name.trim(),
-            telephone: telephone.trim(),
-            email: email.trim(),
+            name: trimmedName,
+            telephone: trimmedPhone,
+            email: trimmedEmail,
             password: password
         });
 
