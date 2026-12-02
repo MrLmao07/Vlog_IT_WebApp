@@ -1,3 +1,68 @@
+import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import './Homepage.css'
+
+import logo from "../../assets/logo.svg"
+import insta from "../../assets/socials/instagram.svg"
+import facebook from "../../assets/socials/facebook.svg"
+import yt from "../../assets/socials/yt.svg"
+import twitch from "../../assets/socials/twitch.svg"
+import logo_mare from "../../assets/logo_mare.svg"
+import vlogs_word from "../../assets/vlogs_word.svg"
+
 export default function Homepage() {
-  return <h1>Homepage</h1>
+  const [menuOpen, setMenuOpen] = useState(false)
+
+  const navigate = useNavigate()
+  const server = 'http://localhost:6969';
+
+  return (
+    <div className="homepage-container">
+      <div className="Navbar">
+          <div className="logo" onClick={() => navigate('/')}>
+              <p>Vlog</p>
+              <img src={logo} alt="app_logo"/>
+          </div>
+      
+          <div 
+              className={`hamburger ${menuOpen ? 'open' : ''}`} 
+              onClick={() => setMenuOpen(!menuOpen)}
+          >
+              <span></span>
+              <span></span>
+              <span></span>
+          </div>
+      
+          <div className={`optiuni ${menuOpen ? 'open' : ''}`}>
+              <p>Search</p>
+              <p onClick={() => { setMenuOpen(false); navigate('/signin'); }}>Login</p>
+              <p onClick={() => { setMenuOpen(false); navigate('/signup'); }}>Register</p>
+          </div>
+      </div>
+
+      <div className="Layout-container">
+        <div className="center-logo-wrapper">
+          <div className="center-logo">
+            <img src={logo_mare} alt="logo mare"/>
+            <img src={vlogs_word} alt="vlogs"/>
+          </div>
+        </div>
+
+        <div className="ribbon-wrapper">
+          <div className="ribbon">
+            <p>Bine ai venit la platforma de vloguri a departamentului de IT!</p>
+          </div>
+        </div>
+
+        <div className="socials-wrapper">
+          <div className="socials">
+            <img src={insta} alt="instagram"/>
+            <img src={facebook} alt="facebook"/>
+            <img src={yt} alt="youtube"/>
+            <img src={twitch} alt="twitch"/>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
 }

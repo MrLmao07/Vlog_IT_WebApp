@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import './SignUp.css'
 import Sections from "./input/input.jsx"
+
 import img_lock from "../../assets/signup/lock.svg"
 import img_mail from "../../assets/signup/mail.svg"
 import img_person from "../../assets/signup/persoana.svg"
@@ -66,7 +67,7 @@ export default function SignUpPage() {
     }
 
     return(
-        <div className="page-container">
+        <div className="auth-page-container">
             <div className="Navbar">
                 <div className="logo" onClick={() => navigate('/')}>
                     <p>Vlog</p>

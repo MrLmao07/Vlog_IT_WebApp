@@ -1,15 +1,16 @@
-.page-container {
+.auth-page-container {
     display: flex;
     flex-direction: column;
     align-items: center;
     min-height: 100vh;
     width: 100%;
     gap: 8vh;
+    overflow-x: hidden;
 
     background-image: url('../../assets/background-uri/homepage_nelogat_pc.png');
-    background-size: 100% auto;
+    background-size: cover;
+    background-position: top center;
     background-repeat: no-repeat;
-    min-height: 100vh;
 }
 
 .Navbar {
@@ -20,7 +21,8 @@
     box-sizing: border-box;
 
     height: 8vh;
-    width: 100vw;
+    width: 100%;
+    max-width: 100%;
     border-bottom-left-radius: 25px;
     border-bottom-right-radius: 25px;
     background: var(--backgr_color);
@@ -186,8 +188,8 @@ button:active {
 }
 
 @media (max-width: 1180px) {
-    .page-container {
-      background-image: url('../../assets/background-uri/homepage_nelogat_mediu.png');
+    .auth-page-container {
+        background-image: url('../../assets/background-uri/homepage_nelogat_mediu.png');
     }
 
     .Signup-container {
@@ -196,8 +198,8 @@ button:active {
 }
 
 @media (max-width: 600px) {
-    .page-container {
-      background-image: url('../../assets/background-uri/homepage_nelogat_mobil.png');
+    .auth-auth-page-container {
+        background-image: url('../../assets/background-uri/homepage_nelogat_tel.png');
     }
 
     .Signup-container {
