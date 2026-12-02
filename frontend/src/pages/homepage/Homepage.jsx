@@ -56,10 +56,18 @@ export default function Homepage() {
 
         <div className="socials-wrapper">
           <div className="socials">
-            <img src={insta} alt="instagram"/>
-            <img src={facebook} alt="facebook"/>
-            <img src={yt} alt="youtube"/>
-            <img src={twitch} alt="twitch"/>
+            <a href="https://www.instagram.com/lsacbucuresti" target="_blank" rel="noopener noreferrer">
+              <img src={insta} alt="instagram" onClick/>
+            </a>
+            <a href="https://www.facebook.com/share/1BBs7S4nGs" target="_blank" rel="noopener noreferrer">
+              <img src={facebook} alt="facebook"/>
+            </a>
+            <a href="https://www.youtube.com/@lsacbucuresti" target="_blank" rel="noopener noreferrer">
+              <img src={yt} alt="youtube"/>
+            </a>
+            <a href="https://www.twitch.com/lsac" target="_blank" rel="noopener noreferrer">
+              <img src={twitch} alt="twitch"/>
+            </a>
           </div>
         </div>
       </div>

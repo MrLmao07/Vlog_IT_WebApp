@@ -118,27 +118,74 @@
     width: 100%;
 }
 
+.center-logo {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    width: 25vw;
+    gap: 15px;
+}
+
 .ribbon-wrapper {
-    flex: 1;
     width: 100%;
     display: flex;
     justify-content: center;
     align-items: center;
+
+    height: 15vh;
+    background: var(--backgr_color);
+}
+
+.ribbon > p {
+    text-align: center;
+    width: 50vw;
+    color: white;
+    font-family: "Montserrat", sans-serif;
+    font-size: 30px;
+    font-weight: 600;
 }
 
 .socials-wrapper {
+    margin-top: auto;
     width: 100%;
     display: flex;
     justify-content: center;
     align-items: center;
-    padding-bottom: 5vh;
+
+    padding-bottom: 2vh;
 }
+
+.socials {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    gap: 5vw;
+}
+
+.socials img {
+    width: 50px;
+}
+
+.socials img:hover {
+    transform: scale(1.2);
+}
+
 
 @media (max-width: 1180px) {
     .homepage-container {
         background-image: url('../../assets/background-uri/homepage_nelogat_mediu.png');
     }
+
+    .ribbon > p {
+        width: 50vw;
+        font-size: 20px;
+        font-weight: 600;
+    }
 }
+
+
 
 @media (max-width: 600px) {
     .homepage-container {
@@ -172,5 +219,20 @@
 
     .optiuni.open {
         display: flex;
+    }
+
+    .center-logo {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    width: 40vw;
+    gap: 15px;
+    }
+
+    .ribbon > p {
+        width: 80vw;
+        font-size: 20px;
+        font-weight: 600;
     }
 }

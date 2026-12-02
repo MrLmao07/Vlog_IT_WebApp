@@ -187,6 +187,8 @@ button:active {
     transform: translateY(-8.5px) rotate(-45deg);
 }
 
+
+
 @media (max-width: 1180px) {
     .auth-page-container {
         background-image: url('../../assets/background-uri/homepage_nelogat_mediu.png');
@@ -196,6 +198,8 @@ button:active {
         width: 50vw;
     }
 }
+
+
 
 @media (max-width: 600px) {
     .auth-auth-page-container {
