@@ -1,0 +1,250 @@
+.login-page-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+    width: 100%;
+    gap: 8vh;
+    overflow-x: hidden;
+
+    background-image: url('../../assets/background-uri/homepage_nelogat_pc.png');
+    background-size: cover;
+    background-position: top center;
+    background-repeat: no-repeat;
+}
+
+.Navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 50px;
+    box-sizing: border-box;
+
+    height: 8vh;
+    width: 100%;
+    max-width: 100%;
+    border-bottom-left-radius: 25px;
+    border-bottom-right-radius: 25px;
+    background: var(--backgr_color);
+
+    box-shadow: 0px 0px 10px #322E33;
+}
+
+.logo {
+    display: flex;
+    height: 100%;
+    width: 150px;
+
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+}
+
+.logo > p {
+    font-family: "Montserrat", sans-serif;
+    font-size: 25px;
+    font-weight: 700;
+    color: white;
+    opacity: 1;
+    margin-right: 15px;
+}
+
+.logo > img {
+    height: 40px;
+}
+
+.option {
+    display: flex;
+    align-items: center;
+    gap: 44px;
+}
+
+.option > p {
+    font-family: "Montserrat", sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    color: white;
+    cursor: pointer;
+
+    padding: 8px 8px;
+    border-radius: 5px;
+}
+
+.option > p:hover {
+    background-color: rgba(255, 255, 255, 0.2);
+}
+
+.option > p:nth-of-type(2) {
+    border: 2px solid white;
+}
+
+.hamburger {
+    display: none;
+    flex-direction: column;
+    justify-content: space-between;
+    width: 28px;
+    height: 20px;
+    cursor: pointer;
+}
+
+.hamburger span {
+    display: block;
+    height: 3px;
+    width: 100%;
+    background-color: white;
+    border-radius: 3px;
+    transition: all 0.3s ease;
+}
+
+.hamburger.open span:nth-child(1) {
+    transform: translateY(8.5px) rotate(45deg);
+}
+.hamburger.open span:nth-child(2) {
+    opacity: 0;
+}
+.hamburger.open span:nth-child(3) {
+    transform: translateY(-8.5px) rotate(-45deg);
+}
+
+.Login-container {
+    height: 75vh;
+    width: 35vw;
+    border-radius: 25px;
+    background: var(--backgr_color);
+
+    box-shadow: 0px 0px 10px #322E33;
+}
+
+.text-wrapper {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    margin: 50px 0px 50px 0px;
+}
+
+.text-wrapper > p {
+    color: white;
+    text-align: center;
+
+    font-family: "Montserrat", sans-serif;
+    font-optical-sizing: auto;
+    font-weight: 700;
+    font-size: 30px;
+    line-height: 1.2;
+
+    padding: 0px 20px 0px 20px;
+}
+
+.inputuri-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 20%;
+    justify-content: space-around;
+}
+
+.inputuri-wrapper input {
+    font-family: "Montserrat", sans-serif;
+    font-size: 15px;
+    color: white;
+    opacity: 1;
+    caret-color: white;
+}
+
+.inputuri-wrapper input:-webkit-autofill,
+.inputuri-wrapper input:-webkit-autofill:hover,
+.inputuri-wrapper input:-webkit-autofill:focus,
+.inputuri-wrapper input:-webkit-autofill:active {
+    -webkit-text-fill-color: white !important;
+    caret-color: white;
+    font-family: "Montserrat", sans-serif !important;
+    font-size: 15px !important;
+    transition: background-color 9999s ease-in-out 0s;
+}
+
+.button-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 25%;
+}
+
+button {
+    width: 40%;
+    height: 50px;
+    border: none;
+    border-radius: 10px;
+    background-color: #322E33;
+
+    color: white;
+    font-family: "Montserrat", sans-serif;
+    font-size: 25px;
+    font-weight: 600;
+
+    cursor: pointer;
+}
+
+button:hover {
+    transition-duration: 0.2s;
+    transform: scale(1.05);
+    background-color: #252525;
+}
+
+button:active {
+    transform: scale(0.95);
+    background-color: #252525;
+}
+
+
+
+@media (max-width: 1180px) {
+    .login-page-container {
+        background-image: url('../../assets/background-uri/homepage_nelogat_mediu.png');
+    }
+
+    .Login-container {
+        width: 50vw;
+    }
+}
+
+
+
+@media (max-width: 600px) {
+    .login-page-container {
+        background-image: url('../../assets/background-uri/homepage_nelogat_tel.png');
+    }
+
+    .Login-container {
+        width: 85vw;
+    }
+
+    .Navbar {
+        position: relative;
+        padding: 0 24px;
+    }
+
+    .hamburger {
+        display: flex;
+    }
+
+    .option {
+        display: none;
+        position: absolute;
+        top: calc(100% + 10px);
+        right: 20px;
+        flex-direction: column;
+        align-items: center;
+        gap: 20px;
+
+        background: var(--backgr_color);
+        padding: 24px 36px;
+        border-radius: 20px;
+        box-shadow: 0px 8px 20px rgba(0, 0, 0, 0.35);
+        z-index: 100;
+    }
+
+    .option.open {
+        display: flex;
+    }
+}

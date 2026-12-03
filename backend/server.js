@@ -83,6 +83,36 @@ app.post("/user-post", async (req, res) => {
     }
 })
 
+app.post("/user-login", async (req, res) => {
+    const { email, password } = req.body;
+
+    if (!email?.trim() || !password?.trim()) {
+        return res.status(400).json({ error: "Toate câmpurile sunt obligatorii." });
+    }
+
+    const trimmedEmail = email.trim().toLowerCase();
+
+    try {
+        const user = await userModel.findOne({ email: trimmedEmail });
+
+        if (!user || user.password !== password) {
+            return res.status(401).json({ error: "Email sau parolă incorectă." });
+        }
+
+        res.status(200).json({
+            message: "Autentificare reușită!",
+            user: {
+                id: user._id,
+                name: user.name,
+                email: user.email
+            }
+        });
+    } catch (e) {
+        console.log(e);
+        res.status(500).json({ error: "Eroare la conectarea cu baza de date." });
+    }
+});
+
 app.listen(PORT, () => {
     console.log("Port gasit! Initializare conexiune cu baza de date...");
 })
