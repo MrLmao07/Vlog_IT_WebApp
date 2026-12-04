@@ -107,7 +107,7 @@
 }
 
 .Login-container {
-    height: 75vh;
+    height: 65vh;
     width: 35vw;
     border-radius: 25px;
     background: var(--backgr_color);
@@ -120,7 +120,7 @@
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    margin: 50px 0px 50px 0px;
+    margin: 30px 0px 30px 0px;
 }
 
 .text-wrapper > p {
@@ -140,11 +140,11 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    height: 20%;
+    height: 25%;
     justify-content: space-around;
 }
 
-.inputuri-wrapper input {
+.inputuri-wrapper input, .forgot-input-wrapper input {
     font-family: "Montserrat", sans-serif;
     font-size: 15px;
     color: white;
@@ -196,6 +196,92 @@ button:active {
     background-color: #252525;
 }
 
+.additionals-wrapper {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    height: 15%;
+    gap: 30%;
+}
+
+.additionals-wrapper p {
+    color: white;
+    font-family: "Montserrat", sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.additional-link {
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+span.additional-link {
+    color: rgb(0, 162, 255);
+}
+
+.Forgot-container {
+    margin: 10vh 0px 0px 0px;
+    height: 50vh;
+    width: 35vw;
+    border-radius: 25px;
+    background: var(--backgr_color);
+
+    box-shadow: 0px 0px 10px #322E33;
+}
+
+.forgot-text-wrapper {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    margin: 30px 0 30px 0;
+}
+
+.forgot-text-wrapper > p {
+    color: white;
+    text-align: center;
+    font-family: "Montserrat", sans-serif;
+    font-weight: 700;
+    font-size: 30px;
+}
+
+.forgot-input-wrapper {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-around;
+    align-items: center;
+    height: 30%;
+}
+
+.forgot-button-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 45%;
+}
+
+.forgot-button-wrapper > button {
+    height: 65px;
+}
+
+@keyframes entryFormular {
+    0% {
+        transform: scale(0);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+.Login-container, .Forgot-container {
+    animation-name: entryFormular;
+    animation-duration: 0.3s;
+    animation-timing-function: ease-out;
+    animation-direction: forwards;
+}
+
 
 
 @media (max-width: 1180px) {
@@ -203,7 +289,7 @@ button:active {
         background-image: url('../../assets/background-uri/homepage_nelogat_mediu.png');
     }
 
-    .Login-container {
+    .Login-container, .Forgot-container {
         width: 50vw;
     }
 }
@@ -215,7 +301,7 @@ button:active {
         background-image: url('../../assets/background-uri/homepage_nelogat_tel.png');
     }
 
-    .Login-container {
+    .Login-container, .Forgot-container {
         width: 85vw;
     }
 

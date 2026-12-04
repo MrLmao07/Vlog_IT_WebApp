@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import './SignIn.css'
 import Sections from "./input/input.jsx"
+import ForgotPassword from "./ForgotPassword.jsx"
 
 import img_lock from "../../assets/signup/lock.svg"
 import img_mail from "../../assets/signup/mail.svg"
@@ -11,13 +12,15 @@ export default function SignInPage() {
 
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('')
+
     const [menuOpen, setMenuOpen] = useState(false)
+    const [isForgotPassword, setIsForgotPassword] = useState(false);
 
     const navigate = useNavigate()
     const server = 'http://localhost:6969';
 
     async function handlesignIn(email, password) {
-        if (!email.trim() || !parola.trim()) {
+        if (!email.trim() || !password.trim()) {
             alert("Te rog să completezi toate câmpurile!");
             return;
         }
@@ -37,20 +40,27 @@ export default function SignInPage() {
                 }),
             });
 
-        const data = await response.json();
+            const data = await response.json();
 
-        if (!response.ok) {
-            alert(data.error || "Email sau parolă incorectă!");
-            return;
+            if (!response.ok) {
+                alert(data.error || "Email sau parolă incorectă!");
+                return;
+            }
+
+            alert("Te-ai conectat cu succes!")
+            if (data?.token) {
+              localStorage.setItem('token', data.token);
+            }
+            if (data?.user) {
+              localStorage.setItem('user', JSON.stringify(data.user));
+            }
+            localStorage.setItem('isLoggedIn', 'true');
+            navigate('/');
+
+        } catch (error) {
+            console.error(error);
+            alert("Nu s-a putut contacta serverul.");
         }
-
-        alert("Te-ai conectat cu succes!")
-        navigate('/');
-
-      } catch (error) {
-          console.error(error);
-          alert("Nu s-a putut contacta serverul. Verifică dacă backend-ul rulează pe portul 6969.");
-      }
     }
 
     return (
@@ -76,24 +86,42 @@ export default function SignInPage() {
             <p onClick={() => { setMenuOpen(false); navigate('/signup'); }}>Register</p>
           </div>
         </div>
+        
 
-        <div className="Login-container">
-          <div className="text-wrapper">
-            <p>Bine ai revenit</p>
-            <p>influencer IT!</p>
-          </div>
-          <div className="inputuri-wrapper">
-              <Sections text={'E-mail'} image={img_mail} setThing={setEmail}></Sections>
-              <Sections text={'Password'} image={img_lock} setThing={setPassword} type="password"></Sections>
-          </div>
-          <div className="button-wrapper">
-            <button onClick={() => {
-                handlesignUp(email, password);
-            }}
-            >
-              Log In</button>
+        {isForgotPassword ? (
+          <ForgotPassword onBack={() => setIsForgotPassword(false)} />
+        ) :
+        (
+          <div className="Login-container">
+            <div className="text-wrapper">
+              <p>Bine ai revenit</p>
+              <p>influencer IT!</p>
+            </div>
+
+            <div className="inputuri-wrapper">
+                <Sections text={'E-mail'} image={img_mail} setThing={setEmail}></Sections>
+                <Sections text={'Password'} image={img_lock} setThing={setPassword} type="password"></Sections>
+            </div>
+
+            <div className="button-wrapper">
+              <button onClick={() => {
+                  handlesignIn(email, password);
+                }}>
+                Log In
+              </button>
+            </div>
+
+            <div className="additionals-wrapper">
+              <p className="additional-link" onClick={() => setIsForgotPassword(true)}>Forgot password</p>
+              <p>
+                No account? Press here to{" "}
+                <span className="additional-link" onClick={() => navigate('/signup')}>sign up</span>
+                .
+              </p>
             </div>
           </div>
+        )}
+
       </div>
-)
+    )
 }

@@ -54,10 +54,19 @@ export default function SignUpPage() {
                 }),
             });
 
+            const data = await vbl.json().catch(() => null);
+
             if (vbl.ok) {
-                alert("Cont creat cu succes!");
+                if (data?.token) {
+                    localStorage.setItem('token', data.token);
+                }
+                if (data?.user) {
+                    localStorage.setItem('user', JSON.stringify(data.user));
+                }
+                localStorage.setItem('isLoggedIn', 'true');
+                alert(data?.message || "Cont creat cu succes!");
+                navigate('/');
             } else {
-                const data = await vbl.json().catch(() => null);
                 alert(data?.error || "Eroare la trimiterea datelor către server.");
             }
         } catch (error) {
