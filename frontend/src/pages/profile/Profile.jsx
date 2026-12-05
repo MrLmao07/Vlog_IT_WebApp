@@ -1,9 +1,13 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import './Profile.css';
 
 import logo from "../../assets/logo.svg";
 import filter from "../../assets/filter.svg";
+import play from "../../assets/play.svg";
+import x from "../../assets/X.svg";
+import like from "../../assets/like.png";
+import liked from "../../assets/liked.png";
 
 export default function Profile() {
     let initialUser = {};
@@ -16,7 +20,20 @@ export default function Profile() {
     const [user, setUser] = useState(initialUser);
     const [vlogs, setVlogs] = useState([]);
     const [loading, setLoading] = useState(true);
-    const [openVlogMenuId, setOpenVlogMenuId] = useState(null);
+
+    const [likedVlogIds, setLikedVlogIds] = useState([]);
+
+    const [filterOpen, setFilterOpen] = useState(false);
+    const [filterSearchText, setFilterSearchText] = useState('');
+    const [selectedTags, setSelectedTags] = useState([]);
+    const filterCardRef = useRef(null);
+
+    const [editingProfile, setEditingProfile] = useState(false);
+    const [editUsername, setEditUsername] = useState('');
+    const [editProfilePicFile, setEditProfilePicFile] = useState(null);
+    const [editProfilePicPreview, setEditProfilePicPreview] = useState('');
+    const [isSavingProfile, setIsSavingProfile] = useState(false);
+    const profilePicInputRef = useRef(null);
 
     const [editingVlog, setEditingVlog] = useState(null);
     const [editTitle, setEditTitle] = useState('');
@@ -74,6 +91,24 @@ export default function Profile() {
         fetchProfileData();
     }, [navigate]);
 
+    useEffect(() => {
+        if (!filterOpen) {
+            return;
+        }
+
+        function handleClickOutsideFilter(e) {
+            if (filterCardRef.current && !filterCardRef.current.contains(e.target)) {
+                setFilterSearchText('');
+                setFilterOpen(false);
+            }
+        }
+
+        document.addEventListener('mousedown', handleClickOutsideFilter);
+        return () => {
+            document.removeEventListener('mousedown', handleClickOutsideFilter);
+        };
+    }, [filterOpen]);
+
     function handleLogout() {
         localStorage.removeItem('token');
         localStorage.removeItem('isLoggedIn');
@@ -83,16 +118,338 @@ export default function Profile() {
         window.location.reload();
     }
 
-    function toggleVlogMenu(vlogId) {
-        if (openVlogMenuId === vlogId) {
-            setOpenVlogMenuId(null);
-        } else {
-            setOpenVlogMenuId(vlogId);
+    function openEditProfileModal() {
+        setEditUsername(user.name || '');
+        setEditProfilePicFile(null);
+        setEditProfilePicPreview('');
+        setEditingProfile(true);
+    }
+
+    function closeEditProfileModal() {
+        if (editProfilePicPreview) {
+            URL.revokeObjectURL(editProfilePicPreview);
+        }
+        setEditProfilePicFile(null);
+        setEditProfilePicPreview('');
+        setEditingProfile(false);
+    }
+
+    function openProfilePicExplorer() {
+        if (profilePicInputRef.current) {
+            profilePicInputRef.current.click();
         }
     }
 
+    function handleProfilePicChange(e) {
+        const file = e.target.files[0];
+        if (!file) {
+            return;
+        }
+
+        if (!file.type || !file.type.startsWith('image/')) {
+            alert("Te rog să selectezi o imagine validă (ex: .jpg, .png, .webp)!");
+            return;
+        }
+
+        if (editProfilePicPreview) {
+            URL.revokeObjectURL(editProfilePicPreview);
+        }
+
+        setEditProfilePicFile(file);
+        setEditProfilePicPreview(URL.createObjectURL(file));
+    }
+
+    async function handleSaveProfile() {
+        if (!editUsername.trim()) {
+            alert("Te rog să completezi username-ul!");
+            return;
+        }
+
+        const token = localStorage.getItem('token');
+        if (!token) {
+            clearSessionAndRedirect();
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append('name', editUsername.trim());
+        if (editProfilePicFile) {
+            formData.append('profilePic', editProfilePicFile);
+        }
+
+        setIsSavingProfile(true);
+
+        try {
+            const response = await fetch(server + '/user-profile', {
+                method: 'PUT',
+                headers: {
+                    'Authorization': 'Bearer ' + token
+                },
+                body: formData
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                if (response.status === 401) {
+                    clearSessionAndRedirect();
+                    return;
+                }
+                alert(data.error || "Nu s-a putut actualiza profilul!");
+                return;
+            }
+
+            setUser(data.user);
+            localStorage.setItem('user', JSON.stringify(data.user));
+
+            const updatedVlogs = [];
+            for (let i = 0; i < vlogs.length; i++) {
+                updatedVlogs.push({
+                    ...vlogs[i],
+                    authorName: data.user.name
+                });
+            }
+            setVlogs(updatedVlogs);
+
+            closeEditProfileModal();
+            alert(data.message || "Profil actualizat cu succes!");
+        } catch (error) {
+            console.error(error);
+            alert("Nu s-a putut contacta serverul.");
+        } finally {
+            setIsSavingProfile(false);
+        }
+    }
+
+    async function handleDeleteProfile() {
+        const confirmed = window.confirm("Sigur vrei să îți ștergi definitiv profilul și toate videoclipurile? Această acțiune nu poate fi anulată!");
+        if (!confirmed) {
+            return;
+        }
+
+        const token = localStorage.getItem('token');
+        if (!token) {
+            clearSessionAndRedirect();
+            return;
+        }
+
+        try {
+            const response = await fetch(server + '/user-profile', {
+                method: 'DELETE',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': 'Bearer ' + token
+                }
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                if (response.status === 401) {
+                    clearSessionAndRedirect();
+                    return;
+                }
+                alert(data.error || "Nu s-a putut șterge profilul!");
+                return;
+            }
+
+            localStorage.removeItem('token');
+            localStorage.removeItem('isLoggedIn');
+            localStorage.removeItem('user');
+            alert(data.message || "Profil șters definitiv!");
+            navigate('/');
+            window.location.reload();
+        } catch (error) {
+            console.error(error);
+            alert("Nu s-a putut contacta serverul.");
+        }
+    }
+
+    function handleOpenVlog(vlogId) {
+        fetch(server + '/vlogs/' + vlogId + '/view', {
+            method: 'POST',
+            keepalive: true
+        }).catch((error) => console.error(error));
+
+        navigate('/vlogs/' + vlogId);
+    }
+
+    function isVlogLiked(vlogId) {
+        for (let i = 0; i < likedVlogIds.length; i++) {
+            if (likedVlogIds[i] === vlogId) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    async function handleToggleLike(vlogId) {
+        const alreadyLiked = isVlogLiked(vlogId);
+        const delta = alreadyLiked ? -1 : 1;
+
+        if (alreadyLiked) {
+            const remaining = [];
+            for (let i = 0; i < likedVlogIds.length; i++) {
+                if (likedVlogIds[i] !== vlogId) {
+                    remaining.push(likedVlogIds[i]);
+                }
+            }
+            setLikedVlogIds(remaining);
+        } else {
+            const updatedLiked = [];
+            for (let i = 0; i < likedVlogIds.length; i++) {
+                updatedLiked.push(likedVlogIds[i]);
+            }
+            updatedLiked.push(vlogId);
+            setLikedVlogIds(updatedLiked);
+        }
+
+        const optimisticList = [];
+        for (let i = 0; i < vlogs.length; i++) {
+            if (vlogs[i]._id === vlogId) {
+                optimisticList.push({
+                    ...vlogs[i],
+                    likes: Math.max(0, (vlogs[i].likes || 0) + delta)
+                });
+            } else {
+                optimisticList.push(vlogs[i]);
+            }
+        }
+        setVlogs(optimisticList);
+
+        try {
+            const response = await fetch(server + '/vlogs/' + vlogId + '/like', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ delta: delta })
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+                const syncedList = [];
+                for (let i = 0; i < optimisticList.length; i++) {
+                    if (optimisticList[i]._id === vlogId) {
+                        syncedList.push({
+                            ...optimisticList[i],
+                            likes: data.likes
+                        });
+                    } else {
+                        syncedList.push(optimisticList[i]);
+                    }
+                }
+                setVlogs(syncedList);
+            }
+        } catch (error) {
+            console.error(error);
+        }
+    }
+
+    function getMatchingTags() {
+        const query = filterSearchText.trim().toLowerCase();
+        if (!query) {
+            return [];
+        }
+
+        const uniqueTags = [];
+        for (let i = 0; i < vlogs.length; i++) {
+            const vlogTags = vlogs[i].tags || [];
+            for (let j = 0; j < vlogTags.length; j++) {
+                const tag = vlogTags[j].trim();
+                if (!tag) {
+                    continue;
+                }
+
+                let alreadySelected = false;
+                for (let k = 0; k < selectedTags.length; k++) {
+                    if (selectedTags[k].toLowerCase() === tag.toLowerCase()) {
+                        alreadySelected = true;
+                        break;
+                    }
+                }
+                if (alreadySelected) {
+                    continue;
+                }
+
+                let alreadyAdded = false;
+                for (let m = 0; m < uniqueTags.length; m++) {
+                    if (uniqueTags[m].toLowerCase() === tag.toLowerCase()) {
+                        alreadyAdded = true;
+                        break;
+                    }
+                }
+                if (!alreadyAdded) {
+                    uniqueTags.push(tag);
+                }
+            }
+        }
+
+        const matches = [];
+        for (let i = 0; i < uniqueTags.length; i++) {
+            if (uniqueTags[i].toLowerCase().includes(query)) {
+                matches.push(uniqueTags[i]);
+            }
+        }
+        return matches;
+    }
+
+    function handleAddFilterTag(tag) {
+        const updated = [];
+        for (let i = 0; i < selectedTags.length; i++) {
+            updated.push(selectedTags[i]);
+        }
+        updated.push(tag);
+        setSelectedTags(updated);
+        setFilterSearchText('');
+    }
+
+    function handleRemoveFilterTag(tagToRemove) {
+        const remaining = [];
+        for (let i = 0; i < selectedTags.length; i++) {
+            if (selectedTags[i] !== tagToRemove) {
+                remaining.push(selectedTags[i]);
+            }
+        }
+        setSelectedTags(remaining);
+    }
+
+    function getFilteredVlogs() {
+        if (selectedTags.length === 0) {
+            return vlogs;
+        }
+
+        const filtered = [];
+        for (let i = 0; i < vlogs.length; i++) {
+            const vlogTags = vlogs[i].tags || [];
+            let matchesAll = true;
+
+            for (let j = 0; j < selectedTags.length; j++) {
+                const target = selectedTags[j].toLowerCase();
+                let found = false;
+
+                for (let k = 0; k < vlogTags.length; k++) {
+                    if (vlogTags[k].toLowerCase() === target) {
+                        found = true;
+                        break;
+                    }
+                }
+
+                if (!found) {
+                    matchesAll = false;
+                    break;
+                }
+            }
+
+            if (matchesAll) {
+                filtered.push(vlogs[i]);
+            }
+        }
+
+        return filtered;
+    }
+
     function startEditVlog(vlog) {
-        setOpenVlogMenuId(null);
         setEditingVlog(vlog);
         setEditTitle(vlog.title);
         setEditDescription(vlog.description || '');
@@ -159,7 +516,6 @@ export default function Profile() {
     }
 
     async function handleDeleteVlog(vlogId) {
-        setOpenVlogMenuId(null);
         const confirmed = window.confirm("Sigur vrei să ștergi acest vlog?");
         if (!confirmed) {
             return;
@@ -199,6 +555,7 @@ export default function Profile() {
             }
 
             setVlogs(remainingVlogs);
+            setEditingVlog(null);
         } catch (error) {
             console.error(error);
             alert("Nu s-a putut contacta serverul.");
@@ -217,8 +574,12 @@ export default function Profile() {
         subscribersCount = user.subscribers;
     }
 
+    const matchingTags = getMatchingTags();
+    const displayedVlogs = getFilteredVlogs();
+    const currentAvatarSrc = editProfilePicPreview || user.profilePic;
+
     return (
-        <div className="profile-page-container" onClick={() => setOpenVlogMenuId(null)}>
+        <div className="profile-page-container">
             <div className="Navbar">
                 <div className="logo" onClick={() => navigate('/')}>
                     <p>Vlog</p>
@@ -242,7 +603,11 @@ export default function Profile() {
                 <div className="profile-header">
                     <div className="profile-user-section">
                         <div className="profile-avatar">
-                            <span>{firstLetter}</span>
+                            {user.profilePic ? (
+                                <img src={user.profilePic} alt={userName} className="profile-avatar-img" />
+                            ) : (
+                                <span>{firstLetter}</span>
+                            )}
                         </div>
 
                         <div className="profile-details">
@@ -253,7 +618,7 @@ export default function Profile() {
 
                             <div className="profile-sub-row">
                                 <p>Subscribers : {subscribersCount}</p>
-                                <button className="profile-action-btn">
+                                <button className="profile-action-btn" onClick={openEditProfileModal}>
                                     Edit Profile
                                 </button>
                             </div>
@@ -271,10 +636,46 @@ export default function Profile() {
 
                         <h3>My Vlogs</h3>
 
-                        <button className="profile-action-btn filter-btn">
-                            <img src={filter} alt="filter" />
-                            <span>Filters</span>
-                        </button>
+                        <div className="filters-wrapper">
+                            <button className="profile-action-btn filter-btn" onClick={() => setFilterOpen(true)}>
+                                <img src={filter} alt="filter" />
+                                <span>Filters</span>
+                            </button>
+
+                            {filterOpen && (
+                                <div className="tag-filter-card" ref={filterCardRef} onClick={(e) => e.stopPropagation()}>
+                                    <h4 className="tag-filter-title">FILTER BY TAGS</h4>
+
+                                    {selectedTags.length > 0 && (
+                                        <div className="selected-tags-stack">
+                                            {selectedTags.map((tag) => {
+                                                return (
+                                                    <div className="selected-tag-pill" key={tag} onClick={() => handleRemoveFilterTag(tag)}>
+                                                        <span>{tag}</span>
+                                                        <span className="remove-tag-x">✕</span>
+                                                    </div>
+                                                );
+                                            })}
+                                        </div>
+                                    )}
+
+                                    <input type="text" className="tag-filter-input" value={filterSearchText}
+                                        onChange={(e) => setFilterSearchText(e.target.value)} placeholder="Search..." autoFocus />
+
+                                    {matchingTags.length > 0 && (
+                                        <div className="matching-tags-list">
+                                            {matchingTags.map((tag) => {
+                                                return (
+                                                    <div className="matching-tag-item" key={tag} onClick={() => handleAddFilterTag(tag)}>
+                                                        {tag}
+                                                    </div>
+                                                );
+                                            })}
+                                        </div>
+                                    )}
+                                </div>
+                            )}
+                        </div>
                     </div>
 
                     {loading && (
@@ -283,35 +684,34 @@ export default function Profile() {
 
                     {!loading && (
                         <div className="profile-vlogs-grid">
-                            {vlogs.map((vlog) => {
+                            {displayedVlogs.map((vlog) => {
+                                const vlogLiked = isVlogLiked(vlog._id);
                                 return (
                                     <div className="vlog-card" key={vlog._id}>
-                                        <div className="vlog-thumbnail" onClick={() => navigate('/vlogs/' + vlog._id)}>
-                                            <video src={vlog.videoUrl} preload="metadata" muted />
+                                        <div className="vlog-thumbnail" onClick={() => handleOpenVlog(vlog._id)}>
+                                            {vlog.thumbnail ? (
+                                                <img src={vlog.thumbnail} alt={vlog.title} className="vlog-thumb-media" />
+                                            ) : (
+                                                <video src={vlog.videoUrl} preload="metadata" muted className="vlog-thumb-media" />
+                                            )}
+                                            <img src={play} alt="play" className="play-overlay-icon" />
                                         </div>
 
                                         <div className="vlog-card-info">
                                             <div className="vlog-title-row">
-                                                <p className="vlog-card-title" onClick={() => navigate('/vlogs/' + vlog._id)}>
+                                                <p className="vlog-card-title" onClick={() => handleOpenVlog(vlog._id)}>
                                                     {vlog.title}
                                                 </p>
 
-                                                <div className="vlog-dots-wrapper" onClick={(e) => e.stopPropagation()}>
-                                                    <span className="vlog-dots-btn" onClick={() => toggleVlogMenu(vlog._id)}>
+                                                <div className="vlog-title-actions">
+                                                    <div className="vlog-like-box" onClick={() => handleToggleLike(vlog._id)}>
+                                                        <img src={vlogLiked ? liked : like} alt="like" className="vlog-like-icon" />
+                                                        <span className="vlog-like-count">{vlog.likes || 0}</span>
+                                                    </div>
+
+                                                    <span className="vlog-dots-btn" onClick={() => startEditVlog(vlog)}>
                                                         ⋮
                                                     </span>
-
-                                                    {openVlogMenuId === vlog._id && (
-                                                        <div className="vlog-dropdown-menu">
-                                                            <button className="vlog-menu-item" onClick={() => startEditVlog(vlog)}>
-                                                                Edit
-                                                            </button>
-                                                            <button className="vlog-menu-item delete"
-                                                                onClick={() => handleDeleteVlog(vlog._id)}>
-                                                                Delete
-                                                            </button>
-                                                        </div>
-                                                    )}
                                                 </div>
                                             </div>
 
@@ -327,31 +727,84 @@ export default function Profile() {
                 </div>
             </div>
 
-            {editingVlog && (
-                <div className="edit-overlay" onClick={() => setEditingVlog(null)}>
+            {editingProfile && (
+                <div className="edit-overlay" onClick={closeEditProfileModal}>
                     <div className="edit-card" onClick={(e) => e.stopPropagation()}>
-                        <h3>Editează vlogul</h3>
+                        <img src={x} alt="close" className="close-edit-btn" onClick={closeEditProfileModal} />
 
-                        <div className="edit-inputs">
-                            <label>Video name</label>
-                            <input type="text" value={editTitle}
-                                onChange={(e) => setEditTitle(e.target.value)} placeholder="Numele videoclipului" />
+                        <input type="file" accept="image/*" ref={profilePicInputRef}
+                            onChange={handleProfilePicChange} style={{ display: 'none' }} />
 
-                            <label>Description</label>
-                            <textarea rows="3" value={editDescription}
-                                onChange={(e) => setEditDescription(e.target.value)} placeholder="Descrierea vlogului..." />
+                        <div className="edit-top-row">
+                            <div className="edit-profile-left">
+                                <div className="edit-profile-avatar-box" onClick={openProfilePicExplorer}>
+                                    {currentAvatarSrc ? (
+                                        <img src={currentAvatarSrc} alt={userName} className="profile-avatar-img" />
+                                    ) : (
+                                        <span>{firstLetter}</span>
+                                    )}
+                                </div>
+                            </div>
 
-                            <label>Tags</label>
-                            <input type="text" value={editTags}
-                                onChange={(e) => setEditTags(e.target.value)} placeholder="ex: IT, React, Coding" />
+                            <div className="edit-fields-side">
+                                <div className="edit-underline-field">
+                                    <span>Username:</span>
+                                    <input type="text" value={editUsername} onChange={(e) => setEditUsername(e.target.value)} />
+                                </div>
+                            </div>
                         </div>
 
                         <div className="edit-actions">
-                            <button className="edit-save-btn" onClick={handleSaveEdit}>
-                                Salvează
+                            <button className="edit-profile-save-btn" onClick={handleSaveProfile} disabled={isSavingProfile}>
+                                {isSavingProfile ? 'Saving...' : 'Save changes'}
                             </button>
-                            <button className="edit-cancel-btn" onClick={() => setEditingVlog(null)}>
-                                Anulează
+                            <button className="edit-profile-delete-btn" onClick={handleDeleteProfile}>
+                                Delete Profile
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {editingVlog && (
+                <div className="edit-overlay" onClick={() => setEditingVlog(null)}>
+                    <div className="edit-card" onClick={(e) => e.stopPropagation()}>
+                        <img src={x} alt="close" className="close-edit-btn" onClick={() => setEditingVlog(null)} />
+
+                        <div className="edit-top-row">
+                            <div className="edit-thumbnail-box">
+                                {editingVlog.thumbnail ? (
+                                    <img src={editingVlog.thumbnail} alt={editingVlog.title} className="vlog-thumb-media" />
+                                ) : (
+                                    <video src={editingVlog.videoUrl} preload="metadata" muted className="vlog-thumb-media" />
+                                )}
+                                <img src={play} alt="play" className="play-overlay-icon" />
+                            </div>
+
+                            <div className="edit-fields-side">
+                                <div className="edit-underline-field">
+                                    <span>Video name:</span>
+                                    <input type="text" value={editTitle} onChange={(e) => setEditTitle(e.target.value)} />
+                                </div>
+
+                                <div className="edit-underline-field">
+                                    <span>Description:</span>
+                                    <input type="text" value={editDescription} onChange={(e) => setEditDescription(e.target.value)} />
+                                </div>
+
+                                <div className="edit-underline-field">
+                                    <span>Tags:</span>
+                                    <input type="text" value={editTags} onChange={(e) => setEditTags(e.target.value)} placeholder="NONE" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="edit-actions">
+                            <button className="edit-action-btn" onClick={handleSaveEdit}>
+                                Save changes
+                            </button>
+                            <button className="edit-action-btn" onClick={() => handleDeleteVlog(editingVlog._id)}>
+                                Delete video
                             </button>
                         </div>
                     </div>

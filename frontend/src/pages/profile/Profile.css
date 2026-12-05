@@ -70,7 +70,7 @@
 }
 
 .profile-options > p:hover {
-    background-color: rgba(255, 255, 255, 0.2);
+    background-color: #ffffff33;
 }
 
 .profile-options > p:nth-of-type(2) {
@@ -137,6 +137,7 @@
     min-width: 120px;
     border-radius: 50%;
     background-color: #d9d9d9;
+    overflow: hidden;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -148,6 +149,12 @@
     font-size: 50px;
     font-weight: 700;
     color: #322E33;
+}
+
+.profile-avatar-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
 }
 
 .profile-details {
@@ -237,7 +244,7 @@
 .profile-divider {
     width: 100%;
     height: 3px;
-    background-color: rgba(255, 255, 255, 0.35);
+    background-color: #ffffff59;
 }
 
 
@@ -269,8 +276,120 @@
     margin: 0;
 }
 
-.vlogs-section-header > button:last-child {
+.filters-wrapper {
+    position: relative;
     justify-self: end;
+}
+
+.tag-filter-card {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 300px;
+    max-width: 85vw;
+    background-color: #5b84d7;
+    border-radius: 20px;
+    padding: 25px 25px 30px 25px;
+    box-sizing: border-box;
+    box-shadow: 0px 0px 10px #322E33;
+    z-index: 100;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+}
+
+.tag-filter-title {
+    margin: 0;
+    color: white;
+    font-family: "Montserrat", sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    text-align: center;
+    letter-spacing: 1px;
+}
+
+.selected-tags-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+}
+
+.selected-tag-pill {
+    width: 100%;
+    padding: 10px 15px;
+    box-sizing: border-box;
+    border-radius: 15px;
+    background-color: #ffffff40;
+    color: white;
+    font-family: "Montserrat", sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.selected-tag-pill:hover {
+    background-color: #ffffff59;
+}
+
+.remove-tag-x {
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.tag-filter-input {
+    width: 100%;
+    height: 45px;
+    border: none;
+    border-radius: 25px;
+    background-color: #4a4a4a;
+    padding: 0 20px;
+    box-sizing: border-box;
+
+    color: white;
+    font-family: "Montserrat", sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    text-align: center;
+    outline: none;
+    caret-color: white;
+}
+
+.tag-filter-input::placeholder {
+    color: #ffffffe6;
+}
+
+.matching-tags-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+    max-height: 150px;
+    overflow-y: auto;
+}
+
+.matching-tag-item {
+    width: 100%;
+    padding: 10px 15px;
+    box-sizing: border-box;
+    border-radius: 15px;
+    background-color: #322e33bf;
+    color: white;
+    font-family: "Montserrat", sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    text-align: center;
+    cursor: pointer;
+}
+
+.matching-tag-item:hover {
+    background-color: #322E33;
 }
 
 .profile-status-msg {
@@ -284,7 +403,7 @@
 .profile-vlogs-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 35px 32px;
+    gap: 35px 30px;
     width: 100%;
 }
 
@@ -300,34 +419,34 @@
 }
 
 .vlog-thumbnail {
+    position: relative;
     width: 100%;
     aspect-ratio: 16 / 9;
     border-radius: 12px;
     overflow: hidden;
     background-color: #d9d9d9;
-    box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.25);
+    box-shadow: 0px 0px 10px #322E33;
     cursor: pointer;
     display: flex;
     justify-content: center;
     align-items: center;
 }
 
-.vlog-thumbnail > video {
+.vlog-thumb-media {
     width: 100%;
     height: 100%;
     object-fit: cover;
 }
 
-.thumbnail-placeholder {
-    width: 52px;
-    height: 52px;
-    border-radius: 50%;
-    border: 2px solid #322E33;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    color: #322E33;
-    font-size: 20px;
+.play-overlay-icon {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 35px;
+    height: 35px;
+    object-fit: contain;
+    pointer-events: none;
 }
 
 .vlog-card-info {
@@ -342,10 +461,12 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
 }
 
 .vlog-card-title {
+    flex: 1;
+    min-width: 0;
     font-size: 15px;
     font-weight: 700;
     margin: 0;
@@ -359,10 +480,35 @@
     text-decoration: underline;
 }
 
-.vlog-dots-wrapper {
-    position: relative;
+.vlog-title-actions {
     display: flex;
     align-items: center;
+    gap: 10px;
+}
+
+.vlog-like-box {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    user-select: none;
+}
+
+.vlog-like-icon {
+    width: 25px;
+    height: 25px;
+    object-fit: contain;
+    transition: transform 0.15s ease;
+}
+
+.vlog-like-box:hover .vlog-like-icon {
+    transform: scale(1.15);
+}
+
+.vlog-like-count {
+    font-size: 15px;
+    font-weight: 700;
+    color: white;
 }
 
 .vlog-dots-btn {
@@ -376,46 +522,7 @@
 }
 
 .vlog-dots-btn:hover {
-    background-color: rgba(255, 255, 255, 0.2);
-}
-
-.vlog-dropdown-menu {
-    position: absolute;
-    right: 0;
-    top: 28px;
-    background-color: #322E33;
-    border-radius: 10px;
-    box-shadow: 0px 6px 16px rgba(0, 0, 0, 0.4);
-    padding: 6px;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    z-index: 50;
-    min-width: 110px;
-}
-
-.profile-page-container .vlog-menu-item {
-    width: 100%;
-    height: 32px;
-    padding: 0 12px;
-    border: none;
-    border-radius: 6px;
-    background-color: transparent;
-    color: white;
-    font-family: "Montserrat", sans-serif;
-    font-size: 13px;
-    font-weight: 600;
-    text-align: left;
-    cursor: pointer;
-}
-
-.profile-page-container .vlog-menu-item:hover {
-    background-color: rgba(255, 255, 255, 0.15);
-    transform: none;
-}
-
-.profile-page-container .vlog-menu-item.delete {
-    color: #ff6b6b;
+    background-color: #ffffff40;
 }
 
 .vlog-card-meta {
@@ -430,7 +537,7 @@
 .edit-overlay {
     position: fixed;
     inset: 0;
-    background-color: rgba(0, 0, 0, 0.65);
+    background-color: #0000004d;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -439,79 +546,203 @@
 }
 
 .edit-card {
-    width: 450px;
-    max-width: 95vw;
+    position: relative;
+    width: 55vw;
+    max-width: 90vw;
     background: var(--backgr_color);
-    border-radius: 22px;
-    padding: 32px;
-    box-shadow: 0px 10px 30px rgba(0, 0, 0, 0.45);
+    border-radius: 25px;
+    padding: 45px 40px 35px 40px;
+    box-shadow: 0px 0px 10px #322E33;
     color: white;
     font-family: "Montserrat", sans-serif;
 
     display: flex;
     flex-direction: column;
-    gap: 20px;
+    gap: 35px;
+    animation: entryProfile 0.25s ease-out forwards;
 }
 
-.edit-card > h3 {
-    margin: 0;
-    text-align: center;
-    font-size: 24px;
+.close-edit-btn {
+    position: absolute;
+    top: 20px;
+    right: 25px;
+    width: 25px;
+    height: 25px;
+    cursor: pointer;
+    transition: transform 0.2s ease;
+}
+
+.close-edit-btn:hover {
+    transform: scale(1.15);
+}
+
+.edit-top-row {
+    display: flex;
+    align-items: center;
+    gap: 40px;
+    width: 100%;
+}
+
+.edit-profile-left {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.edit-profile-avatar-box {
+    width: 170px;
+    height: 170px;
+    min-width: 170px;
+    border-radius: 50%;
+    background-color: #d9d9d9;
+    box-shadow: 0px 0px 10px #322E33;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    transition: transform 0.2s ease;
+}
+
+.edit-profile-avatar-box:hover {
+    transform: scale(1.05);
+}
+
+.edit-profile-avatar-box > span {
+    font-family: "Montserrat", sans-serif;
+    font-size: 65px;
     font-weight: 700;
+    color: #322E33;
 }
 
-.edit-inputs {
+.edit-thumbnail-box {
+    position: relative;
+    flex: 1;
+    aspect-ratio: 16 / 9;
+    border-radius: 20px;
+    overflow: hidden;
+    background-color: #d9d9d9;
+    box-shadow: 0px 0px 10px #322E33;
+    cursor: pointer;
+}
+
+.edit-fields-side {
+    flex: 1;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    justify-content: center;
+    gap: 30px;
 }
 
-.edit-inputs > label {
-    font-size: 14px;
-    font-weight: 600;
-    margin-top: 6px;
+.edit-underline-field {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    border-bottom: 2px solid white;
+    padding-bottom: 10px;
 }
 
-.edit-inputs > input,
-.edit-inputs > textarea {
-    padding: 10px 12px;
-    border-radius: 8px;
-    border: 1px solid rgba(255, 255, 255, 0.5);
-    background-color: rgba(255, 255, 255, 0.12);
+.edit-underline-field > span {
     color: white;
     font-family: "Montserrat", sans-serif;
-    font-size: 14px;
+    font-size: 20px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.edit-underline-field > input {
+    flex: 1;
+    width: 100%;
+    border: none;
+    background: transparent;
+    color: white;
+    font-family: "Montserrat", sans-serif;
+    font-size: 20px;
+    font-weight: 500;
     outline: none;
-    resize: vertical;
+    caret-color: white;
+}
+
+.edit-underline-field > input::placeholder {
+    color: white;
 }
 
 .edit-actions {
     display: flex;
     justify-content: center;
-    gap: 14px;
-    margin-top: 6px;
+    align-items: center;
+    gap: 25px;
+    width: 100%;
 }
 
-.profile-page-container .edit-save-btn,
-.profile-page-container .edit-cancel-btn {
-    flex: 1;
+.profile-page-container .edit-action-btn {
     width: auto;
-    height: 44px;
+    min-width: 220px;
+    height: 50px;
+    padding: 0 30px;
     border: none;
-    border-radius: 10px;
-    font-family: "Montserrat", sans-serif;
-    font-size: 15px;
-    font-weight: 600;
+    border-radius: 15px;
+    background-color: #322E33;
+    box-shadow: 0px 0px 10px #322E33;
+
     color: white;
+    font-family: "Montserrat", sans-serif;
+    font-size: 20px;
+    font-weight: 700;
     cursor: pointer;
 }
 
-.profile-page-container .edit-save-btn {
+.profile-page-container .edit-action-btn:hover {
+    transition-duration: 0.2s;
+    transform: scale(1.05);
+    background-color: #252525;
+}
+
+.profile-page-container .edit-action-btn:active {
+    transform: scale(0.95);
+    background-color: #252525;
+}
+
+.profile-page-container .edit-profile-save-btn, .profile-page-container .edit-profile-delete-btn {
+    width: auto;
+    min-width: 220px;
+    height: 50px;
+    padding: 0 30px;
+    border: none;
+    border-radius: 15px;
+    box-shadow: none;
+
+    color: white;
+    font-family: "Montserrat", sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.profile-page-container .edit-profile-save-btn {
     background-color: #322E33;
 }
 
-.profile-page-container .edit-cancel-btn {
-    background-color: rgba(255, 255, 255, 0.2);
+.profile-page-container .edit-profile-save-btn:hover {
+    transition-duration: 0.2s;
+    transform: scale(1.05);
+    background-color: #252525;
+}
+
+.profile-page-container .edit-profile-delete-btn {
+    background-color: #8b1a1a;
+}
+
+.profile-page-container .edit-profile-delete-btn:hover {
+    transition-duration: 0.2s;
+    transform: scale(1.05);
+    background-color: #6b1212;
+}
+
+.profile-page-container .edit-profile-save-btn:active, .profile-page-container .edit-profile-delete-btn:active {
+    transform: scale(0.95);
 }
 
 @keyframes entryProfile {
@@ -541,12 +772,17 @@
 
     .Profile-container {
         width: 85vw;
-        padding: 32px 32px;
+        padding: 30px 30px;
     }
 
     .profile-vlogs-grid {
         grid-template-columns: repeat(2, 1fr);
-        gap: 24px;
+        gap: 25px;
+    }
+
+    .edit-card {
+        width: 80vw;
+        padding: 40px 30px 30px 30px;
     }
 }
 
@@ -559,7 +795,7 @@
 
     .Profile-container {
         width: 90vw;
-        padding: 24px 20px;
+        padding: 25px 20px;
     }
 
     .profile-header {
@@ -569,7 +805,7 @@
     .profile-user-section {
         flex-direction: column;
         text-align: center;
-        gap: 16px;
+        gap: 15px;
     }
 
     .profile-name {
@@ -584,7 +820,7 @@
 
     .vlogs-section-header {
         grid-template-columns: 1fr 1fr;
-        gap: 16px 12px;
+        gap: 15px 12px;
     }
 
     .vlogs-section-header > h3 {
@@ -592,8 +828,7 @@
         order: -1;
     }
 
-    .vlogs-section-header > button:first-child,
-    .vlogs-section-header > button:last-child {
+    .vlogs-section-header > button:first-child, .filters-wrapper, .filters-wrapper > button {
         width: 100%;
         min-width: 0;
     }
@@ -601,6 +836,26 @@
     .profile-vlogs-grid {
         grid-template-columns: 1fr;
         gap: 22px;
+    }
+
+    .edit-card {
+        width: 90vw;
+        padding: 45px 20px 25px 20px;
+        gap: 25px;
+    }
+
+    .edit-top-row {
+        flex-direction: column;
+        gap: 25px;
+    }
+
+    .edit-actions {
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .profile-page-container .edit-action-btn, .profile-page-container .edit-profile-save-btn, .profile-page-container .edit-profile-delete-btn {
+        width: 100%;
     }
 
     .Navbar {
@@ -624,7 +879,7 @@
         background: var(--backgr_color);
         padding: 24px 36px;
         border-radius: 20px;
-        box-shadow: 0px 8px 20px rgba(0, 0, 0, 0.35);
+        box-shadow: 0px 0px 10px #322E33;
         z-index: 100;
     }
 

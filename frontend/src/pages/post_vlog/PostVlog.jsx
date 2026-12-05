@@ -8,14 +8,18 @@ import x from "../../assets/X.svg";
 
 export default function PostVlog() {
     const [menuOpen, setMenuOpen] = useState(false);
-    const [selectedFile, setSelectedFile] = useState(null);
-    const [previewUrl, setPreviewUrl] = useState('');
+    const [selectedVideo, setSelectedVideo] = useState(null);
+    const [selectedThumbnail, setSelectedThumbnail] = useState(null);
+    const [thumbnailPreviewUrl, setThumbnailPreviewUrl] = useState('');
+    const [isDraggingVideo, setIsDraggingVideo] = useState(false);
+    const [isDraggingThumbnail, setIsDraggingThumbnail] = useState(false);
     const [videoName, setVideoName] = useState('');
     const [description, setDescription] = useState('');
     const [tags, setTags] = useState('');
     const [isUploading, setIsUploading] = useState(false);
 
-    const fileInputRef = useRef(null);
+    const videoInputRef = useRef(null);
+    const thumbnailInputRef = useRef(null);
     const navigate = useNavigate();
     const server = 'http://localhost:6969';
 
@@ -35,14 +39,19 @@ export default function PostVlog() {
         window.location.reload();
     }
 
-    function openFileExplorer() {
-        if (fileInputRef.current) {
-            fileInputRef.current.click();
+    function openVideoExplorer() {
+        if (videoInputRef.current) {
+            videoInputRef.current.click();
         }
     }
 
-    function handleFileChange(e) {
-        const file = e.target.files[0];
+    function openThumbnailExplorer() {
+        if (thumbnailInputRef.current) {
+            thumbnailInputRef.current.click();
+        }
+    }
+
+    function processVideoFile(file) {
         if (!file) {
             return;
         }
@@ -52,18 +61,85 @@ export default function PostVlog() {
             return;
         }
 
-        if (previewUrl) {
-            URL.revokeObjectURL(previewUrl);
+        setSelectedVideo(file);
+    }
+
+    function processThumbnailFile(file) {
+        if (!file) {
+            return;
         }
 
-        setSelectedFile(file);
-        setPreviewUrl(URL.createObjectURL(file));
+        if (!file.type || !file.type.startsWith('image/')) {
+            alert("Te rog să selectezi o imagine validă pentru thumbnail (ex: .jpg, .png, .webp)!");
+            return;
+        }
+
+        if (thumbnailPreviewUrl) {
+            URL.revokeObjectURL(thumbnailPreviewUrl);
+        }
+
+        setSelectedThumbnail(file);
+        setThumbnailPreviewUrl(URL.createObjectURL(file));
+    }
+
+    function handleVideoChange(e) {
+        const file = e.target.files[0];
+        processVideoFile(file);
+    }
+
+    function handleThumbnailChange(e) {
+        const file = e.target.files[0];
+        processThumbnailFile(file);
+    }
+
+    function handleVideoDragOver(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        setIsDraggingVideo(true);
+    }
+
+    function handleVideoDragLeave(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        setIsDraggingVideo(false);
+    }
+
+    function handleVideoDrop(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        setIsDraggingVideo(false);
+
+        if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+            processVideoFile(e.dataTransfer.files[0]);
+        }
+    }
+
+    function handleThumbnailDragOver(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        setIsDraggingThumbnail(true);
+    }
+
+    function handleThumbnailDragLeave(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        setIsDraggingThumbnail(false);
+    }
+
+    function handleThumbnailDrop(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        setIsDraggingThumbnail(false);
+
+        if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+            processThumbnailFile(e.dataTransfer.files[0]);
+        }
     }
 
     async function handlePostVlog() {
-        if (!selectedFile) {
+        if (!selectedVideo) {
             alert("Te rog să selectezi un videoclip din calculator!");
-            openFileExplorer();
+            openVideoExplorer();
             return;
         }
 
@@ -79,7 +155,10 @@ export default function PostVlog() {
         }
 
         const formData = new FormData();
-        formData.append('video', selectedFile);
+        formData.append('video', selectedVideo);
+        if (selectedThumbnail) {
+            formData.append('thumbnail', selectedThumbnail);
+        }
         formData.append('title', videoName.trim());
         formData.append('description', description.trim());
         formData.append('tags', tags.trim());
@@ -106,8 +185,8 @@ export default function PostVlog() {
                 return;
             }
 
-            if (previewUrl) {
-                URL.revokeObjectURL(previewUrl);
+            if (thumbnailPreviewUrl) {
+                URL.revokeObjectURL(thumbnailPreviewUrl);
             }
 
             alert(data.message || "Vlog postat cu succes!");
@@ -144,27 +223,44 @@ export default function PostVlog() {
             <div className="PostVlog-container">
                 <img src={x} alt="close" className="close-post-btn" onClick={() => navigate('/profile')} />
 
-                <input type="file" accept="video/*" ref={fileInputRef}
-                    onChange={handleFileChange} style={{ display: 'none' }} />
+                <input type="file" accept="video/*" ref={videoInputRef}
+                    onChange={handleVideoChange} style={{ display: 'none' }} />
 
-                <div className="upload-box" onClick={() => { if (!selectedFile) { openFileExplorer(); } }}>
-                    {!selectedFile && (
-                        <button type="button" className="upload-video-btn"
-                            onClick={(e) => { e.stopPropagation(); openFileExplorer(); }}>
-                            <img src={agrafa} alt="agrafa" />
-                            <span>Upload video</span>
-                        </button>
-                    )}
+                <input type="file" accept="image/*" ref={thumbnailInputRef}
+                    onChange={handleThumbnailChange} style={{ display: 'none' }} />
 
-                    {selectedFile && (
-                        <div className="upload-preview-wrapper">
-                            <video src={previewUrl} controls className="upload-preview-video" />
-                            <p className="selected-file-name">{selectedFile.name}</p>
-                            <button type="button" className="upload-video-btn" onClick={openFileExplorer}>
-                                Change video
+                <div className="post-media-side">
+                    <div className={`upload-video-box ${isDraggingVideo ? 'dragging' : ''}`}
+                        onClick={openVideoExplorer} onDragOver={handleVideoDragOver}
+                        onDragLeave={handleVideoDragLeave} onDrop={handleVideoDrop}>
+                        {!selectedVideo && (
+                            <button type="button" className="upload-video-btn"
+                                onClick={(e) => { e.stopPropagation(); openVideoExplorer(); }}>
+                                <img src={agrafa} alt="agrafa" />
+                                <span>Upload video</span>
                             </button>
-                        </div>
-                    )}
+                        )}
+
+                        {selectedVideo && (
+                            <p className="selected-file-name">{selectedVideo.name}</p>
+                        )}
+                    </div>
+
+                    <div className={`upload-thumbnail-box ${isDraggingThumbnail ? 'dragging' : ''}`}
+                        onClick={openThumbnailExplorer} onDragOver={handleThumbnailDragOver}
+                        onDragLeave={handleThumbnailDragLeave} onDrop={handleThumbnailDrop}>
+                        {!selectedThumbnail && (
+                            <button type="button" className="upload-video-btn"
+                                onClick={(e) => { e.stopPropagation(); openThumbnailExplorer(); }}>
+                                <img src={agrafa} alt="agrafa" />
+                                <span>Upload thumbnail</span>
+                            </button>
+                        )}
+
+                        {selectedThumbnail && (
+                            <img src={thumbnailPreviewUrl} alt="thumbnail" className="upload-preview-thumbnail" />
+                        )}
+                    </div>
                 </div>
 
                 <div className="post-form-side">

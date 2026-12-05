@@ -1,13 +1,13 @@
-import dns from "node:dns"
-dns.setServers(["8.8.8.8", "1.1.1.1"])
+import dns from "node:dns";
+dns.setServers(["8.8.8.8", "1.1.1.1"]);
 
-import express from "express"
-import mongoose from "mongoose"
-import cors from "cors"
-import jwt from "jsonwebtoken"
-import multer from "multer"
-import fs from "node:fs"
-import path from "node:path"
+import express from "express";
+import mongoose from "mongoose";
+import cors from "cors";
+import jwt from "jsonwebtoken";
+import multer from "multer";
+import fs from "node:fs";
+import path from "node:path";
 
 const app = express();
 const PORT = 6969;
@@ -17,10 +17,20 @@ if (!fs.existsSync("uploads")) {
     fs.mkdirSync("uploads");
 }
 
+if (!fs.existsSync("thumbnails")) {
+    fs.mkdirSync("thumbnails");
+}
+
+if (!fs.existsSync("profile_pics")) {
+    fs.mkdirSync("profile_pics");
+}
+
 app.use(cors());
 app.use(express.json());
 
 app.use("/uploads", express.static("uploads"));
+app.use("/thumbnails", express.static("thumbnails"));
+app.use("/profile_pics", express.static("profile_pics"));
 
 mongoose.connect("mongodb+srv://octavian2007oti_db_user:g4qOrzKhq6Hj7WX4@workshop.yysu48f.mongodb.net/").then(() => {
     console.log("Conectare la baza de date reusita!");
@@ -33,6 +43,7 @@ const userSchema = new mongoose.Schema({
     telephone: String,
     email: String,
     password: String,
+    profilePic: { type: String, default: "" },
     admin: { type: Boolean, default: false }
 });
 
@@ -42,8 +53,10 @@ const vlogSchema = new mongoose.Schema({
     title: { type: String, required: true },
     description: { type: String, default: "" },
     videoUrl: { type: String, required: true },
+    thumbnail: { type: String, default: "" },
     tags: { type: [String], default: [] },
     views: { type: Number, default: 0 },
+    likes: { type: Number, default: 0 },
     authorId: { type: mongoose.Schema.Types.ObjectId, ref: 'users', required: true },
     authorName: { type: String, required: true },
     createdAt: { type: Date, default: Date.now }
@@ -51,9 +64,41 @@ const vlogSchema = new mongoose.Schema({
 
 const vlogModel = mongoose.model('vlogs', vlogSchema);
 
+function parseTagsStrtok(rawTags) {
+    const result = [];
+    if (!rawTags || typeof rawTags !== "string") {
+        return result;
+    }
+
+    const tokens = rawTags.split(/[\s,]+/);
+    for (let i = 0; i < tokens.length; i++) {
+        const token = tokens[i].trim();
+        if (token) {
+            let exists = false;
+            for (let j = 0; j < result.length; j++) {
+                if (result[j].toLowerCase() === token.toLowerCase()) {
+                    exists = true;
+                    break;
+                }
+            }
+            if (!exists) {
+                result.push(token);
+            }
+        }
+    }
+
+    return result;
+}
+
 const storage = multer.diskStorage({
     destination: function (req, file, cb) {
-        cb(null, "uploads/");
+        if (file.fieldname === "thumbnail") {
+            cb(null, "thumbnails/");
+        } else if (file.fieldname === "profilePic") {
+            cb(null, "profile_pics/");
+        } else {
+            cb(null, "uploads/");
+        }
     },
     filename: function (req, file, cb) {
         const cleanFileName = file.originalname.replace(/\s+/g, "_");
@@ -61,18 +106,41 @@ const storage = multer.diskStorage({
     }
 });
 
-function videoFileFilter(req, file, cb) {
-    if (file.mimetype && file.mimetype.startsWith("video/")) {
-        cb(null, true);
+function mediaFileFilter(req, file, cb) {
+    if (file.fieldname === "video") {
+        if (file.mimetype && file.mimetype.startsWith("video/")) {
+            cb(null, true);
+        } else {
+            cb(new Error("Poți încărca doar fișiere video pentru vlog!"), false);
+        }
+    } else if (file.fieldname === "thumbnail") {
+        if (file.mimetype && file.mimetype.startsWith("image/")) {
+            cb(null, true);
+        } else {
+            cb(new Error("Poți încărca doar imagini pentru thumbnail!"), false);
+        }
+    } else if (file.fieldname === "profilePic") {
+        if (file.mimetype && file.mimetype.startsWith("image/")) {
+            cb(null, true);
+        } else {
+            cb(new Error("Poți încărca doar imagini pentru poza de profil!"), false);
+        }
     } else {
-        cb(new Error("Poți încărca doar fișiere video!"), false);
+        cb(new Error("Câmp de fișier invalid!"), false);
     }
 }
 
 const upload = multer({
     storage: storage,
-    fileFilter: videoFileFilter
+    fileFilter: mediaFileFilter
 });
+
+const uploadFields = upload.fields([
+    { name: "video", maxCount: 1 },
+    { name: "thumbnail", maxCount: 1 }
+]);
+
+const uploadProfilePic = upload.single("profilePic");
 
 function generateToken(user) {
     return jwt.sign(
@@ -120,7 +188,7 @@ function checkOwnerOrAdmin(resourceAuthorId, currentUser) {
 app.post("/user-post", async (req, res) => {
     const { name, telephone, email, password } = req.body;
 
-    if (!name?.trim() || !telephone?.trim() || !email?.trim() || !password?.trim()) {
+    if (!name || !name.trim() || !telephone || !telephone.trim() || !email || !email.trim() || !password || !password.trim()) {
         return res.status(400).json({ error: "Toate câmpurile sunt obligatorii." });
     }
 
@@ -177,6 +245,7 @@ app.post("/user-post", async (req, res) => {
                 name: newUser.name,
                 telephone: newUser.telephone,
                 email: newUser.email,
+                profilePic: newUser.profilePic || "",
                 admin: Boolean(newUser.admin)
             }
         });
@@ -189,7 +258,7 @@ app.post("/user-post", async (req, res) => {
 app.post("/user-login", async (req, res) => {
     const { email, password } = req.body;
 
-    if (!email?.trim() || !password?.trim()) {
+    if (!email || !email.trim() || !password || !password.trim()) {
         return res.status(400).json({ error: "Toate câmpurile sunt obligatorii." });
     }
 
@@ -212,6 +281,7 @@ app.post("/user-login", async (req, res) => {
                 name: user.name,
                 telephone: user.telephone,
                 email: user.email,
+                profilePic: user.profilePic || "",
                 admin: Boolean(user.admin)
             }
         });
@@ -224,7 +294,7 @@ app.post("/user-login", async (req, res) => {
 app.post("/user-reset-password", async (req, res) => {
     const { email, newPassword } = req.body;
 
-    if (!email?.trim() || !newPassword?.trim()) {
+    if (!email || !email.trim() || !newPassword || !newPassword.trim()) {
         return res.status(400).json({ error: "Toate câmpurile sunt obligatorii." });
     }
 
@@ -263,6 +333,7 @@ app.get("/user-profile", requireAuth, async (req, res) => {
                 name: req.currentUser.name,
                 telephone: req.currentUser.telephone,
                 email: req.currentUser.email,
+                profilePic: req.currentUser.profilePic || "",
                 admin: Boolean(req.currentUser.admin)
             },
             vlogs: userVlogs
@@ -273,20 +344,145 @@ app.get("/user-profile", requireAuth, async (req, res) => {
     }
 });
 
-app.post("/vlogs", requireAuth, function (req, res) {
-    upload.single("video")(req, res, async function (err) {
+app.put("/user-profile", requireAuth, function (req, res) {
+    uploadProfilePic(req, res, async function (err) {
         if (err) {
-            return res.status(400).json({ error: err.message || "Eroare la încărcarea videoclipului." });
+            return res.status(400).json({ error: err.message || "Eroare la încărcarea pozei de profil." });
         }
 
-        if (!req.file) {
+        const { name } = req.body;
+
+        if (!name || !name.trim()) {
+            if (req.file) {
+                fs.unlink(req.file.path, function () {});
+            }
+            return res.status(400).json({ error: "Username-ul este obligatoriu." });
+        }
+
+        const trimmedName = name.trim();
+
+        try {
+            const escapedName = trimmedName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+            const existingUser = await userModel.findOne({
+                _id: { $ne: req.currentUser._id },
+                name: { $regex: new RegExp(`^${escapedName}$`, "i") }
+            });
+
+            if (existingUser) {
+                if (req.file) {
+                    fs.unlink(req.file.path, function () {});
+                }
+                return res.status(409).json({ error: "Acest username este deja folosit." });
+            }
+
+            req.currentUser.name = trimmedName;
+
+            if (req.file) {
+                if (req.currentUser.profilePic && req.currentUser.profilePic.includes("/profile_pics/")) {
+                    const oldPicName = req.currentUser.profilePic.split("/profile_pics/")[1];
+                    const oldPicPath = path.join("profile_pics", oldPicName);
+                    if (fs.existsSync(oldPicPath)) {
+                        fs.unlink(oldPicPath, function () {});
+                    }
+                }
+                req.currentUser.profilePic = "http://localhost:" + PORT + "/profile_pics/" + req.file.filename;
+            }
+
+            await req.currentUser.save();
+            await vlogModel.updateMany(
+                { authorId: req.currentUser._id },
+                { authorName: trimmedName }
+            );
+
+            res.status(200).json({
+                message: "Profil actualizat cu succes!",
+                user: {
+                    id: req.currentUser._id,
+                    name: req.currentUser.name,
+                    telephone: req.currentUser.telephone,
+                    email: req.currentUser.email,
+                    profilePic: req.currentUser.profilePic || "",
+                    admin: Boolean(req.currentUser.admin)
+                }
+            });
+        } catch (e) {
+            console.log(e);
+            res.status(500).json({ error: "Eroare la actualizarea profilului." });
+        }
+    });
+});
+
+app.delete("/user-profile", requireAuth, async (req, res) => {
+    try {
+        const userVlogs = await vlogModel.find({ authorId: req.currentUser._id });
+
+        for (let i = 0; i < userVlogs.length; i++) {
+            const vlog = userVlogs[i];
+            if (vlog.videoUrl && vlog.videoUrl.includes("/uploads/")) {
+                const fileName = vlog.videoUrl.split("/uploads/")[1];
+                const filePath = path.join("uploads", fileName);
+                if (fs.existsSync(filePath)) {
+                    fs.unlink(filePath, function () {});
+                }
+            }
+            if (vlog.thumbnail && vlog.thumbnail.includes("/thumbnails/")) {
+                const thumbName = vlog.thumbnail.split("/thumbnails/")[1];
+                const thumbPath = path.join("thumbnails", thumbName);
+                if (fs.existsSync(thumbPath)) {
+                    fs.unlink(thumbPath, function () {});
+                }
+            }
+        }
+
+        await vlogModel.deleteMany({ authorId: req.currentUser._id });
+
+        if (req.currentUser.profilePic && req.currentUser.profilePic.includes("/profile_pics/")) {
+            const picName = req.currentUser.profilePic.split("/profile_pics/")[1];
+            const picPath = path.join("profile_pics", picName);
+            if (fs.existsSync(picPath)) {
+                fs.unlink(picPath, function () {});
+            }
+        }
+
+        await userModel.findByIdAndDelete(req.currentUser._id);
+
+        res.status(200).json({ message: "Profilul a fost șters definitiv!" });
+    } catch (e) {
+        console.log(e);
+        res.status(500).json({ error: "Eroare la ștergerea profilului." });
+    }
+});
+
+app.post("/vlogs", requireAuth, function (req, res) {
+    uploadFields(req, res, async function (err) {
+        if (err) {
+            return res.status(400).json({ error: err.message || "Eroare la încărcarea fișierelor." });
+        }
+
+        let videoFile = null;
+        if (req.files && req.files.video && req.files.video.length > 0) {
+            videoFile = req.files.video[0];
+        }
+
+        let thumbnailFile = null;
+        if (req.files && req.files.thumbnail && req.files.thumbnail.length > 0) {
+            thumbnailFile = req.files.thumbnail[0];
+        }
+
+        if (!videoFile) {
+            if (thumbnailFile) {
+                fs.unlink(thumbnailFile.path, function () {});
+            }
             return res.status(400).json({ error: "Te rog să selectezi un videoclip din calculator." });
         }
 
         const { title, description, tags } = req.body;
 
         if (!title || !title.trim()) {
-            fs.unlink(req.file.path, function () {});
+            fs.unlink(videoFile.path, function () {});
+            if (thumbnailFile) {
+                fs.unlink(thumbnailFile.path, function () {});
+            }
             return res.status(400).json({ error: "Te rog să introduci numele videoclipului." });
         }
 
@@ -295,24 +491,20 @@ app.post("/vlogs", requireAuth, function (req, res) {
             trimmedDescription = description.trim();
         }
 
-        let parsedTags = [];
-        if (tags && typeof tags === "string") {
-            const rawParts = tags.split(",");
-            for (let i = 0; i < rawParts.length; i++) {
-                const cleanTag = rawParts[i].trim();
-                if (cleanTag) {
-                    parsedTags.push(cleanTag);
-                }
-            }
-        }
+        const parsedTags = parseTagsStrtok(tags);
 
-        const videoUrl = "http://localhost:" + PORT + "/uploads/" + req.file.filename;
+        const videoUrl = "http://localhost:" + PORT + "/uploads/" + videoFile.filename;
+        let thumbnailUrl = "";
+        if (thumbnailFile) {
+            thumbnailUrl = "http://localhost:" + PORT + "/thumbnails/" + thumbnailFile.filename;
+        }
 
         try {
             const newVlog = await vlogModel.create({
                 title: title.trim(),
                 description: trimmedDescription,
                 videoUrl: videoUrl,
+                thumbnail: thumbnailUrl,
                 tags: parsedTags,
                 authorId: req.currentUser._id,
                 authorName: req.currentUser.name
@@ -357,15 +549,7 @@ app.put("/vlogs/:id", requireAuth, async (req, res) => {
         }
 
         if (tags !== undefined && typeof tags === "string") {
-            const parsedTags = [];
-            const rawParts = tags.split(",");
-            for (let i = 0; i < rawParts.length; i++) {
-                const cleanTag = rawParts[i].trim();
-                if (cleanTag) {
-                    parsedTags.push(cleanTag);
-                }
-            }
-            vlog.tags = parsedTags;
+            vlog.tags = parseTagsStrtok(tags);
         }
 
         await vlog.save();
@@ -373,6 +557,57 @@ app.put("/vlogs/:id", requireAuth, async (req, res) => {
     } catch (e) {
         console.log(e);
         res.status(500).json({ error: "Eroare la actualizarea vlogului." });
+    }
+});
+
+app.post("/vlogs/:id/view", async (req, res) => {
+    const { id } = req.params;
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+        return res.status(400).json({ error: "ID-ul vlogului este invalid." });
+    }
+
+    try {
+        const updatedVlog = await vlogModel.findByIdAndUpdate(
+            id,
+            { $inc: { views: 1 } },
+            { new: true }
+        );
+
+        if (!updatedVlog) {
+            return res.status(404).json({ error: "Vlogul nu a fost găsit." });
+        }
+
+        res.status(200).json({ views: updatedVlog.views });
+    } catch (e) {
+        console.log(e);
+        res.status(500).json({ error: "Eroare la actualizarea vizualizărilor." });
+    }
+});
+
+app.post("/vlogs/:id/like", async (req, res) => {
+    const { id } = req.params;
+    const { delta } = req.body;
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+        return res.status(400).json({ error: "ID-ul vlogului este invalid." });
+    }
+
+    const change = delta === -1 ? -1 : 1;
+
+    try {
+        const vlog = await vlogModel.findById(id);
+        if (!vlog) {
+            return res.status(404).json({ error: "Vlogul nu a fost găsit." });
+        }
+
+        vlog.likes = Math.max(0, (vlog.likes || 0) + change);
+        await vlog.save();
+
+        res.status(200).json({ likes: vlog.likes });
+    } catch (e) {
+        console.log(e);
+        res.status(500).json({ error: "Eroare la actualizarea like-urilor." });
     }
 });
 
@@ -400,6 +635,14 @@ app.delete("/vlogs/:id", requireAuth, async (req, res) => {
             const filePath = path.join("uploads", fileName);
             if (fs.existsSync(filePath)) {
                 fs.unlink(filePath, function () {});
+            }
+        }
+
+        if (vlog.thumbnail && vlog.thumbnail.includes("/thumbnails/")) {
+            const thumbName = vlog.thumbnail.split("/thumbnails/")[1];
+            const thumbPath = path.join("thumbnails", thumbName);
+            if (fs.existsSync(thumbPath)) {
+                fs.unlink(thumbPath, function () {});
             }
         }
 
