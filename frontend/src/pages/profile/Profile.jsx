@@ -21,8 +21,6 @@ export default function Profile() {
     const [vlogs, setVlogs] = useState([]);
     const [loading, setLoading] = useState(true);
 
-    const [likedVlogIds, setLikedVlogIds] = useState([]);
-
     const [filterOpen, setFilterOpen] = useState(false);
     const [filterSearchText, setFilterSearchText] = useState('');
     const [selectedTags, setSelectedTags] = useState([]);
@@ -274,42 +272,49 @@ export default function Profile() {
         navigate('/vlogs/' + vlogId);
     }
 
-    function isVlogLiked(vlogId) {
-        for (let i = 0; i < likedVlogIds.length; i++) {
-            if (likedVlogIds[i] === vlogId) {
+    function isVlogLiked(vlog) {
+        const currentUserId = user.id || user._id;
+        if (!vlog || !vlog.likedBy || !currentUserId) {
+            return false;
+        }
+
+        for (let i = 0; i < vlog.likedBy.length; i++) {
+            if (vlog.likedBy[i].toString() === currentUserId.toString()) {
                 return true;
             }
         }
         return false;
     }
 
-    async function handleToggleLike(vlogId) {
-        const alreadyLiked = isVlogLiked(vlogId);
-        const delta = alreadyLiked ? -1 : 1;
-
-        if (alreadyLiked) {
-            const remaining = [];
-            for (let i = 0; i < likedVlogIds.length; i++) {
-                if (likedVlogIds[i] !== vlogId) {
-                    remaining.push(likedVlogIds[i]);
-                }
-            }
-            setLikedVlogIds(remaining);
-        } else {
-            const updatedLiked = [];
-            for (let i = 0; i < likedVlogIds.length; i++) {
-                updatedLiked.push(likedVlogIds[i]);
-            }
-            updatedLiked.push(vlogId);
-            setLikedVlogIds(updatedLiked);
+    async function handleToggleLike(vlog) {
+        const token = localStorage.getItem('token');
+        const currentUserId = user.id || user._id;
+        if (!token || !currentUserId) {
+            clearSessionAndRedirect();
+            return;
         }
+
+        const alreadyLiked = isVlogLiked(vlog);
+        const delta = alreadyLiked ? -1 : 1;
 
         const optimisticList = [];
         for (let i = 0; i < vlogs.length; i++) {
-            if (vlogs[i]._id === vlogId) {
+            if (vlogs[i]._id === vlog._id) {
+                const updatedLikedBy = [];
+                const oldLikedBy = vlogs[i].likedBy || [];
+                for (let j = 0; j < oldLikedBy.length; j++) {
+                    if (oldLikedBy[j].toString() !== currentUserId.toString()) {
+                        updatedLikedBy.push(oldLikedBy[j]);
+                    }
+                }
+                if (!alreadyLiked) {
+                    updatedLikedBy.push(currentUserId);
+                }
+
                 optimisticList.push({
                     ...vlogs[i],
-                    likes: Math.max(0, (vlogs[i].likes || 0) + delta)
+                    likes: Math.max(0, (vlogs[i].likes || 0) + delta),
+                    likedBy: updatedLikedBy
                 });
             } else {
                 optimisticList.push(vlogs[i]);
@@ -318,23 +323,28 @@ export default function Profile() {
         setVlogs(optimisticList);
 
         try {
-            const response = await fetch(server + '/vlogs/' + vlogId + '/like', {
+            const response = await fetch(server + '/vlogs/' + vlog._id + '/like', {
                 method: 'POST',
                 headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({ delta: delta })
+                    'Content-Type': 'application/json',
+                    'Authorization': 'Bearer ' + token
+                }
             });
 
-            if (response.ok) {
-                const data = await response.json();
+            const data = await response.json();
+
+            if (!response.ok) {
+                if (response.status === 401) {
+                    clearSessionAndRedirect();
+                }
+                return;
+            }
+
+            if (data.vlog) {
                 const syncedList = [];
                 for (let i = 0; i < optimisticList.length; i++) {
-                    if (optimisticList[i]._id === vlogId) {
-                        syncedList.push({
-                            ...optimisticList[i],
-                            likes: data.likes
-                        });
+                    if (optimisticList[i]._id === vlog._id) {
+                        syncedList.push(data.vlog);
                     } else {
                         syncedList.push(optimisticList[i]);
                     }
@@ -685,7 +695,7 @@ export default function Profile() {
                     {!loading && (
                         <div className="profile-vlogs-grid">
                             {displayedVlogs.map((vlog) => {
-                                const vlogLiked = isVlogLiked(vlog._id);
+                                const vlogLiked = isVlogLiked(vlog);
                                 return (
                                     <div className="vlog-card" key={vlog._id}>
                                         <div className="vlog-thumbnail" onClick={() => handleOpenVlog(vlog._id)}>
@@ -704,7 +714,7 @@ export default function Profile() {
                                                 </p>
 
                                                 <div className="vlog-title-actions">
-                                                    <div className="vlog-like-box" onClick={() => handleToggleLike(vlog._id)}>
+                                                    <div className="vlog-like-box" onClick={() => handleToggleLike(vlog)}>
                                                         <img src={vlogLiked ? liked : like} alt="like" className="vlog-like-icon" />
                                                         <span className="vlog-like-count">{vlog.likes || 0}</span>
                                                     </div>

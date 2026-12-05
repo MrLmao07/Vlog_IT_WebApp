@@ -57,6 +57,7 @@ const vlogSchema = new mongoose.Schema({
     tags: { type: [String], default: [] },
     views: { type: Number, default: 0 },
     likes: { type: Number, default: 0 },
+    likedBy: { type: [mongoose.Schema.Types.ObjectId], ref: 'users', default: [] },
     authorId: { type: mongoose.Schema.Types.ObjectId, ref: 'users', required: true },
     authorName: { type: String, required: true },
     createdAt: { type: Date, default: Date.now }
@@ -585,15 +586,12 @@ app.post("/vlogs/:id/view", async (req, res) => {
     }
 });
 
-app.post("/vlogs/:id/like", async (req, res) => {
+app.post("/vlogs/:id/like", requireAuth, async (req, res) => {
     const { id } = req.params;
-    const { delta } = req.body;
 
     if (!mongoose.Types.ObjectId.isValid(id)) {
         return res.status(400).json({ error: "ID-ul vlogului este invalid." });
     }
-
-    const change = delta === -1 ? -1 : 1;
 
     try {
         const vlog = await vlogModel.findById(id);
@@ -601,10 +599,29 @@ app.post("/vlogs/:id/like", async (req, res) => {
             return res.status(404).json({ error: "Vlogul nu a fost găsit." });
         }
 
-        vlog.likes = Math.max(0, (vlog.likes || 0) + change);
-        await vlog.save();
+        const currentUserId = req.currentUser._id.toString();
+        let likedIndex = -1;
 
-        res.status(200).json({ likes: vlog.likes });
+        for (let i = 0; i < vlog.likedBy.length; i++) {
+            if (vlog.likedBy[i].toString() === currentUserId) {
+                likedIndex = i;
+                break;
+            }
+        }
+
+        let isLiked = false;
+        if (likedIndex !== -1) {
+            vlog.likedBy.splice(likedIndex, 1);
+            vlog.likes = Math.max(0, (vlog.likes || 0) - 1);
+            isLiked = false;
+        } else {
+            vlog.likedBy.push(req.currentUser._id);
+            vlog.likes = (vlog.likes || 0) + 1;
+            isLiked = true;
+        }
+
+        await vlog.save();
+        res.status(200).json({ vlog: vlog, likes: vlog.likes, isLiked: isLiked });
     } catch (e) {
         console.log(e);
         res.status(500).json({ error: "Eroare la actualizarea like-urilor." });
