@@ -253,7 +253,7 @@ export default function PostVlog() {
                             <button type="button" className="upload-video-btn"
                                 onClick={(e) => { e.stopPropagation(); openThumbnailExplorer(); }}>
                                 <img src={agrafa} alt="agrafa" />
-                                <span>Upload thumbnail</span>
+                                <span>Upload placeholder image</span>
                             </button>
                         )}
 

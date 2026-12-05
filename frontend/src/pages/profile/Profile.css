@@ -552,7 +552,6 @@
     background: var(--backgr_color);
     border-radius: 25px;
     padding: 45px 40px 35px 40px;
-    box-shadow: 0px 0px 10px #322E33;
     color: white;
     font-family: "Montserrat", sans-serif;
 
@@ -685,7 +684,6 @@
     border: none;
     border-radius: 15px;
     background-color: #322E33;
-    box-shadow: 0px 0px 10px #322E33;
 
     color: white;
     font-family: "Montserrat", sans-serif;
@@ -694,15 +692,27 @@
     cursor: pointer;
 }
 
+.edit-action-btn:nth-of-type(2) {
+    background-color: #8b1a1a;
+}
+
 .profile-page-container .edit-action-btn:hover {
     transition-duration: 0.2s;
     transform: scale(1.05);
     background-color: #252525;
 }
 
+.edit-action-btn:nth-of-type(2):hover {
+    background-color: #6b1212;
+}
+
 .profile-page-container .edit-action-btn:active {
     transform: scale(0.95);
     background-color: #252525;
+}
+
+.edit-action-btn:nth-of-type(2):active {
+    background-color: #6b1212;
 }
 
 .profile-page-container .edit-profile-save-btn, .profile-page-container .edit-profile-delete-btn {

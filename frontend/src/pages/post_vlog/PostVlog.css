@@ -182,7 +182,7 @@
 .upload-video-box.dragging,
 .upload-thumbnail-box.dragging {
     background-color: #ffffff40;
-    border: 2px dashed white;
+    border: 2px solid white;
 }
 
 .upload-preview-thumbnail {
