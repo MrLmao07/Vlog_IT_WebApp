@@ -79,7 +79,7 @@ Pentru autentificare și menținerea sesiunii între refresh-uri am implementat 
 2. **Protecția Rutelor în Frontend (`ProtectedRoute.jsx`):** Rutele `/profile` și `/post-vlog` sunt învelite într-o componentă `ProtectedRoute` care verifică existența token-ului în `localStorage`. Dacă lipsește, utilizatorul este redirecționat instant către `/signin`.
 3. **Validarea pe Backend (`requireAuth`):** Toate rutele protejate primesc header-ul `Authorization: Bearer <token>`. Middleware-ul `requireAuth` verifică semnătura token-ului cu `jwt.verify` și reîncarcă utilizatorul din MongoDB (`req.currentUser`), astfel încât eventualele modificări de rol (`admin`) să se reflecte imediat, fără a aștepta expirarea token-ului. Dacă token-ul lipsește sau a expirat, serverul răspunde cu `401 Unauthorized`, iar frontend-ul golește `localStorage` și redirecționează spre login.
 
-### Controlul Accesului (`checkOwnerOrAdmin`) și Status Codes HTTP
+### Controlul Accesului (`checkOwnerOrAdmin`) și Coduri de Status HTTP
 
 Pentru acțiunile sensibile (`PUT /vlogs/:id`, `DELETE /vlogs/:id`, `DELETE /vlogs/:id/comments/:commentId`), middleware-ul `requireAuth` este completat de funcția `checkOwnerOrAdmin(resourceAuthorId, currentUser)`:
 
