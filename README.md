@@ -1,6 +1,6 @@
 # Vlog IT — Aplicație Web de Video Sharing
 
-**Vlog IT** este o aplicație web full-stack construită cu **React** (frontend) și **Node.js / Express / MongoDB Atlas** (backend), inspirată de tematica Departamentului de IT (LSAC). Utilizatorii își pot crea cont, se pot autentifica securizat prin JWT, își pot personaliza profilul, pot încărca videoclipuri cu thumbnail-uri personalizate (inclusiv prin drag & drop), pot aprecia și comenta vloguri și le pot filtra după titlu sau tag-uri.
+**Vlog IT** este o aplicație web full-stack construită cu **React** (frontend) și **Node.js / Express / MongoDB Atlas** (backend). Utilizatorii își pot crea cont, se pot autentifica securizat prin JWT, își pot personaliza profilul, pot încărca videoclipuri cu thumbnail-uri personalizate (inclusiv prin drag & drop), pot aprecia și comenta vloguri și le pot filtra după titlu sau tag-uri.
 
 ---
 
