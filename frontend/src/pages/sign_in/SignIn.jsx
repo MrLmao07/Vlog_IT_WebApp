@@ -55,7 +55,7 @@ export default function SignInPage() {
               localStorage.setItem('user', JSON.stringify(data.user));
             }
             localStorage.setItem('isLoggedIn', 'true');
-            navigate('/');
+            navigate('/profile');
 
         } catch (error) {
             console.error(error);
@@ -81,8 +81,8 @@ export default function SignInPage() {
           </div>
         
           <div className={`option ${menuOpen ? 'open' : ''}`}>
-            <p>Search</p>
-            <p onClick={() => { setMenuOpen(false); navigate('/signin'); }}>Login</p>
+            <p onClick={() => { setMenuOpen(false); setIsForgotPassword(false); navigate('/signin'); window.location.reload();}}>Search</p>
+            <p onClick={() => { setMenuOpen(false); setIsForgotPassword(false); navigate('/signin'); }}>Login</p>
             <p onClick={() => { setMenuOpen(false); navigate('/signup'); }}>Register</p>
           </div>
         </div>

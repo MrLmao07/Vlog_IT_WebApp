@@ -1,0 +1,1380 @@
+.vlogs-page-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+    width: 100%;
+    gap: 5vh;
+    padding-bottom: 8vh;
+    box-sizing: border-box;
+    overflow-x: hidden;
+
+    background-image: url('../../assets/background-uri/homepage_nelogat_pc.png');
+}
+
+.Navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 50px;
+    box-sizing: border-box;
+
+    height: 8vh;
+    width: 100%;
+    max-width: 100%;
+    border-bottom-left-radius: 25px;
+    border-bottom-right-radius: 25px;
+    background: var(--backgr_color);
+
+    box-shadow: 0px 0px 10px #322E33;
+    position: relative;
+    z-index: 150;
+}
+
+.logo {
+    display: flex;
+    height: 100%;
+    width: 150px;
+
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+}
+
+.logo > p {
+    font-family: "Montserrat", sans-serif;
+    font-size: 25px;
+    font-weight: 700;
+    color: white;
+    opacity: 1;
+    margin-right: 15px;
+}
+
+.logo > img {
+    height: 40px;
+}
+
+.vlogs-options {
+    display: flex;
+    align-items: center;
+    gap: 44px;
+}
+
+.vlogs-options > p {
+    font-family: "Montserrat", sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    color: white;
+    cursor: pointer;
+
+    padding: 8px 8px;
+    border-radius: 5px;
+}
+
+.vlogs-options > p:hover {
+    background-color: #ffffff33;
+}
+
+.vlogs-options > p.nav-active-item {
+    border: 2px solid white;
+}
+
+.nav-search-wrapper {
+    position: relative;
+    width: 260px;
+}
+
+.nav-search-bar {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: 38px;
+    border: 2px solid white;
+    border-radius: 20px;
+    background-color: #7a7a7a;
+    padding: 0 14px;
+    box-sizing: border-box;
+    box-shadow: 0px 0px 10px #322E33;
+}
+
+.nav-search-input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    background: transparent;
+    color: white;
+    font-family: "Montserrat", sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    outline: none;
+    caret-color: white;
+}
+
+.nav-search-input::placeholder {
+    color: #ffffffcc;
+}
+
+.nav-search-icon {
+    width: 18px;
+    height: 18px;
+    object-fit: contain;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: transform 0.2s ease;
+}
+
+.nav-search-icon:hover {
+    transform: scale(1.12);
+}
+
+.nav-search-suggestions {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    right: 0;
+    background-color: #525252;
+    border: 2px solid white;
+    border-radius: 15px;
+    padding: 8px;
+    box-shadow: 0px 0px 10px #322E33;
+    z-index: 200;
+
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    max-height: 200px;
+    overflow-y: auto;
+}
+
+.nav-suggestion-item {
+    padding: 8px 12px;
+    border-radius: 10px;
+    color: white;
+    font-family: "Montserrat", sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.nav-suggestion-item:hover {
+    background-color: #ffffff33;
+}
+
+.hamburger {
+    display: none;
+    flex-direction: column;
+    justify-content: space-between;
+    width: 28px;
+    height: 20px;
+    cursor: pointer;
+}
+
+.hamburger span {
+    display: block;
+    height: 3px;
+    width: 100%;
+    background-color: white;
+    border-radius: 3px;
+    transition: all 0.3s ease;
+}
+
+.hamburger.open span:nth-child(1) {
+    transform: translateY(8.5px) rotate(45deg);
+}
+.hamburger.open span:nth-child(2) {
+    opacity: 0;
+}
+.hamburger.open span:nth-child(3) {
+    transform: translateY(-8.5px) rotate(-45deg);
+}
+
+.vlogs-search-wrapper {
+    position: relative;
+    width: 38vw;
+    max-width: 550px;
+    min-width: 280px;
+    z-index: 90;
+}
+
+.vlogs-search-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    height: 46px;
+    padding: 0 20px;
+    box-sizing: border-box;
+    border-radius: 25px;
+    border: 2px solid #7f7f7f;
+    background-color: #d9d9d9;
+}
+
+.vlogs-search-input {
+    flex: 1;
+    width: 100%;
+    border: none;
+    background: transparent;
+    color: #322E33;
+    font-family: "Montserrat", sans-serif;
+    font-size: 18px;
+    font-weight: 500;
+    outline: none;
+    caret-color: #322E33;
+}
+
+.vlogs-search-input::placeholder {
+    color: #4a4a4a;
+}
+
+.vlogs-search-icon {
+    width: 22px;
+    height: 22px;
+    object-fit: contain;
+    margin-left: 10px;
+    cursor: pointer;
+    transition: transform 0.2s ease;
+}
+
+.vlogs-search-icon:hover {
+    transform: scale(1.15);
+}
+
+.vlogs-search-icon:active {
+    transform: scale(0.95);
+}
+
+.vlogs-search-suggestions {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    right: 0;
+    background-color: #4a4a4a;
+    border-radius: 20px;
+    padding: 12px;
+    box-sizing: border-box;
+    box-shadow: 0px 0px 10px #322E33;
+    max-height: 200px;
+    overflow-y: auto;
+
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.vlogs-suggestion-item {
+    width: 100%;
+    padding: 10px 15px;
+    box-sizing: border-box;
+    border-radius: 15px;
+    background-color: #322e33bf;
+    color: white;
+    font-family: "Montserrat", sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.vlogs-suggestion-item:hover {
+    background-color: #322E33;
+}
+
+.vlogs-main-layout {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 35px;
+    width: 92vw;
+}
+
+.all-vlogs-card, .most-liked-card {
+    border-radius: 25px;
+    box-shadow: 0px 0px 10px #322E33;
+    padding: 35px 40px;
+    box-sizing: border-box;
+    color: white;
+    font-family: "Montserrat", sans-serif;
+
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+}
+
+.all-vlogs-card {
+    flex: 2;
+    background: var(--backgr_color);
+}
+
+.most-liked-card {
+    flex: 1;
+    background: var(--most_liked_color);
+}
+
+.all-vlogs-header {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    width: 100%;
+}
+
+.all-vlogs-header > h2, .most-liked-card > h2 {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 700;
+    text-align: center;
+    letter-spacing: 0.5px;
+}
+
+.all-vlogs-header > h2 {
+    justify-self: center;
+}
+
+.filters-wrapper {
+    position: relative;
+    justify-self: end;
+}
+
+.vlogs-page-container .vlogs-filter-btn {
+    width: auto;
+    min-width: 135px;
+    height: 45px;
+    padding: 0 20px;
+    border: none;
+    border-radius: 10px;
+    background-color: #322E33;
+
+    color: white;
+    font-family: "Montserrat", sans-serif;
+    font-size: 20px;
+    font-weight: 600;
+    cursor: pointer;
+
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+}
+
+.vlogs-page-container .vlogs-filter-btn:hover {
+    transition-duration: 0.2s;
+    transform: scale(1.05);
+    background-color: #252525;
+}
+
+.vlogs-page-container .vlogs-filter-btn:active {
+    transform: scale(0.95);
+    background-color: #252525;
+}
+
+.vlogs-page-container .vlogs-filter-btn > img {
+    width: 25px;
+    height: 25px;
+    object-fit: contain;
+}
+
+.tag-filter-card {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 300px;
+    max-width: 85vw;
+    background-color: #5b84d7;
+    border-radius: 20px;
+    padding: 25px 25px 30px 25px;
+    box-sizing: border-box;
+    box-shadow: 0px 0px 10px #322E33;
+    z-index: 100;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+}
+
+.tag-filter-title {
+    margin: 0;
+    color: white;
+    font-family: "Montserrat", sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    text-align: center;
+    letter-spacing: 1px;
+}
+
+.selected-tags-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+}
+
+.selected-tag-pill {
+    width: 100%;
+    padding: 10px 15px;
+    box-sizing: border-box;
+    border-radius: 15px;
+    background-color: #ffffff40;
+    color: white;
+    font-family: "Montserrat", sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.selected-tag-pill:hover {
+    background-color: #ffffff59;
+}
+
+.remove-tag-x {
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.tag-filter-input {
+    width: 100%;
+    height: 45px;
+    border: none;
+    border-radius: 25px;
+    background-color: #4a4a4a;
+    padding: 0 20px;
+    box-sizing: border-box;
+
+    color: white;
+    font-family: "Montserrat", sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    text-align: center;
+    outline: none;
+    caret-color: white;
+}
+
+.tag-filter-input::placeholder {
+    color: #ffffffe6;
+}
+
+.matching-tags-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+    max-height: 150px;
+    overflow-y: auto;
+}
+
+.matching-tag-item {
+    width: 100%;
+    padding: 10px 15px;
+    box-sizing: border-box;
+    border-radius: 15px;
+    background-color: #322e33bf;
+    color: white;
+    font-family: "Montserrat", sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    text-align: center;
+    cursor: pointer;
+}
+
+.matching-tag-item:hover {
+    background-color: #322E33;
+}
+
+.vlogs-status-msg {
+    color: white;
+    text-align: center;
+    font-family: "Montserrat", sans-serif;
+    font-size: 15px;
+    margin: 30px 0;
+}
+
+.all-vlogs-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 35px 30px;
+    width: 100%;
+}
+
+.most-liked-list {
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+    width: 100%;
+}
+
+.vlogs-item-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transition: transform 0.2s ease;
+}
+
+.vlogs-item-card:hover {
+    transform: scale(1.03);
+}
+
+.vlogs-thumbnail {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: 12px;
+    overflow: hidden;
+    background-color: #d9d9d9;
+    box-shadow: 0px 0px 10px #322E33;
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.vlogs-thumb-media {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.vlogs-play-icon {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 35px;
+    height: 35px;
+    object-fit: contain;
+    pointer-events: none;
+}
+
+.vlogs-item-info {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.vlogs-title-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.vlogs-item-title {
+    flex: 1;
+    min-width: 0;
+    font-size: 16px;
+    font-weight: 700;
+    margin: 0;
+    cursor: pointer;
+    word-break: break-word;
+}
+
+.vlogs-item-title:hover {
+    text-decoration: underline;
+}
+
+.vlogs-title-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.vlogs-like-box {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    user-select: none;
+}
+
+.vlogs-like-icon {
+    width: 25px;
+    height: 25px;
+    object-fit: contain;
+    transition: transform 0.15s ease;
+}
+
+.vlogs-like-box:hover .vlogs-like-icon {
+    transform: scale(1.15);
+}
+
+.vlogs-like-count {
+    font-size: 15px;
+    font-weight: 700;
+    color: white;
+}
+
+.vlogs-dots-btn {
+    font-size: 20px;
+    font-weight: 700;
+    color: white;
+    cursor: pointer;
+    padding: 0 6px;
+    border-radius: 6px;
+    user-select: none;
+}
+
+.vlogs-dots-btn:hover {
+    background-color: #ffffff40;
+}
+
+.vlogs-item-views {
+    font-size: 12px;
+    font-weight: 600;
+    opacity: 0.9;
+    margin: 0;
+}
+
+.vlogs-tags-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 2px;
+}
+
+.vlogs-tags-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: white;
+    white-space: nowrap;
+}
+
+.vlogs-tags-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.vlogs-tag-pill {
+    background-color: #322E33;
+    color: white;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 12px;
+    border-radius: 12px;
+}
+
+.mobile-carousel-row {
+    display: none;
+}
+
+.view-vlog-overlay {
+    position: fixed;
+    inset: 0;
+    background-color: #00000066;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 210;
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+.view-vlog-modal {
+    position: relative;
+    width: 58vw;
+    max-width: 880px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: var(--backgr_color);
+    border-radius: 25px;
+    box-shadow: 0px 0px 15px #322E33;
+    padding: 45px 40px 35px 40px;
+    box-sizing: border-box;
+    color: white;
+    font-family: "Montserrat", sans-serif;
+
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    animation: entryVlogs 0.25s ease-out forwards;
+}
+
+.close-view-vlog-btn {
+    position: absolute;
+    top: 16px;
+    right: 20px;
+    width: 22px;
+    height: 22px;
+    cursor: pointer;
+    transition: transform 0.2s ease;
+    z-index: 5;
+}
+
+.close-view-vlog-btn:hover {
+    transform: scale(1.15);
+}
+
+.view-vlog-video-box {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: 16px;
+    overflow: hidden;
+    background-color: #000000;
+    box-shadow: 0px 0px 10px #322E33;
+    flex-shrink: 0;
+}
+
+.view-vlog-player {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+}
+
+.view-vlog-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-top: 2px;
+}
+
+.view-vlog-title {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    font-size: 24px;
+    font-weight: 700;
+    word-break: break-word;
+}
+
+.view-vlog-like-box .vlogs-like-icon {
+    width: 28px;
+    height: 28px;
+}
+
+.view-vlog-like-box .vlogs-like-count {
+    font-size: 18px;
+}
+
+.view-vlog-meta-tags-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #ffffffeb;
+}
+
+.view-vlog-inline-tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.view-vlog-description-text {
+    margin: 4px 0 0 0;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.45;
+    white-space: pre-wrap;
+    word-break: break-word;
+    color: #fffffff2;
+}
+
+.view-vlog-divider {
+    width: 100%;
+    height: 1px;
+    background-color: #ffffff4d;
+    margin: 4px 0;
+    flex-shrink: 0;
+}
+
+.view-vlog-comments-section {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+}
+
+.view-vlog-comments-count {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    color: white;
+}
+
+.view-vlog-comment-form {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    border-bottom: 1.5px solid #ffffffb3;
+    padding-bottom: 8px;
+}
+
+.view-vlog-comment-input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    background: transparent;
+    color: white;
+    font-family: "Montserrat", sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    outline: none;
+    caret-color: white;
+}
+
+.view-vlog-comment-input::placeholder {
+    color: #ffffffcc;
+}
+
+.vlogs-page-container .view-vlog-comment-submit {
+    width: auto;
+    min-width: 68px;
+    height: 32px;
+    padding: 0 14px;
+    border: none;
+    border-radius: 10px;
+    background-color: #322E33;
+    color: white;
+    font-family: "Montserrat", sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.vlogs-page-container .view-vlog-comment-submit:hover {
+    background-color: #252525;
+    transform: scale(1.04);
+}
+
+.vlogs-page-container .view-vlog-comment-submit:active {
+    transform: scale(0.96);
+}
+
+.view-vlog-comments-status {
+    margin: 4px 0;
+    font-size: 13px;
+    font-weight: 500;
+    opacity: 0.85;
+}
+
+.view-vlog-comments-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 4px;
+    width: 100%;
+}
+
+.view-vlog-comment-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    width: 100%;
+    background-color: #ffffff1a;
+    border-radius: 14px;
+    padding: 10px 14px;
+    box-sizing: border-box;
+}
+
+.view-vlog-comment-avatar {
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    border-radius: 50%;
+    background-color: #d9d9d9;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.view-vlog-comment-avatar > span {
+    font-family: "Montserrat", sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: #322E33;
+}
+
+.view-vlog-comment-avatar-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.view-vlog-comment-body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.view-vlog-comment-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.view-vlog-comment-author {
+    font-size: 13px;
+    font-weight: 700;
+    color: white;
+}
+
+.view-vlog-comment-time {
+    font-size: 11px;
+    font-weight: 600;
+    opacity: 0.8;
+}
+
+.view-vlog-comment-text {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.4;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.vlogs-page-container .view-vlog-comment-delete {
+    width: auto;
+    min-width: 0;
+    height: auto;
+    padding: 4px 8px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: #ffffffcc;
+    font-family: "Montserrat", sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.vlogs-page-container .view-vlog-comment-delete:hover {
+    background-color: #ffffff40;
+    color: white;
+}
+
+.edit-overlay {
+    position: fixed;
+    inset: 0;
+    background-color: #0000004d;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 200;
+    padding: 20px;
+}
+
+.edit-card {
+    position: relative;
+    width: 55vw;
+    max-width: 90vw;
+    background: var(--backgr_color);
+    border-radius: 25px;
+    padding: 45px 40px 35px 40px;
+    color: white;
+    font-family: "Montserrat", sans-serif;
+
+    display: flex;
+    flex-direction: column;
+    gap: 35px;
+    animation: entryVlogs 0.25s ease-out forwards;
+}
+
+.close-edit-btn {
+    position: absolute;
+    top: 20px;
+    right: 25px;
+    width: 25px;
+    height: 25px;
+    cursor: pointer;
+    transition: transform 0.2s ease;
+}
+
+.close-edit-btn:hover {
+    transform: scale(1.15);
+}
+
+.edit-top-row {
+    display: flex;
+    align-items: center;
+    gap: 40px;
+    width: 100%;
+}
+
+.edit-thumbnail-box {
+    position: relative;
+    flex: 1;
+    aspect-ratio: 16 / 9;
+    border-radius: 20px;
+    overflow: hidden;
+    background-color: #d9d9d9;
+    box-shadow: 0px 0px 10px #322E33;
+    cursor: pointer;
+}
+
+.edit-fields-side {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 30px;
+}
+
+.edit-underline-field {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    border-bottom: 2px solid white;
+    padding-bottom: 10px;
+}
+
+.edit-underline-field > span {
+    color: white;
+    font-family: "Montserrat", sans-serif;
+    font-size: 20px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.edit-underline-field > input {
+    flex: 1;
+    width: 100%;
+    border: none;
+    background: transparent;
+    color: white;
+    font-family: "Montserrat", sans-serif;
+    font-size: 20px;
+    font-weight: 500;
+    outline: none;
+    caret-color: white;
+}
+
+.edit-underline-field > input::placeholder {
+    color: white;
+}
+
+.edit-actions {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 25px;
+    width: 100%;
+}
+
+.vlogs-page-container .edit-action-btn {
+    width: auto;
+    min-width: 220px;
+    height: 50px;
+    padding: 0 30px;
+    border: none;
+    border-radius: 15px;
+    background-color: #322E33;
+
+    color: white;
+    font-family: "Montserrat", sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.edit-action-btn:nth-of-type(2) {
+    background-color: #8b1a1a;
+}
+
+.vlogs-page-container .edit-action-btn:hover {
+    transition-duration: 0.2s;
+    transform: scale(1.05);
+    background-color: #252525;
+}
+
+.edit-action-btn:nth-of-type(2):hover {
+    background-color: #6b1212;
+}
+
+.vlogs-page-container .edit-action-btn:active {
+    transform: scale(0.95);
+    background-color: #252525;
+}
+
+.edit-action-btn:nth-of-type(2):active {
+    background-color: #6b1212;
+}
+
+@keyframes entryVlogs {
+    0% {
+        transform: scale(0);
+        opacity: 0;
+    }
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+@keyframes slideVlog {
+    0% {
+        transform: scale(0.95);
+        opacity: 0;
+    }
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+.all-vlogs-card, .most-liked-card {
+    animation-name: entryVlogs;
+    animation-duration: 0.3s;
+    animation-timing-function: ease-out;
+    animation-fill-mode: forwards;
+}
+
+.mobile-slide-card {
+    animation-name: slideVlog;
+    animation-duration: 0.3s;
+    animation-timing-function: ease-out;
+    animation-fill-mode: forwards;
+}
+
+
+
+@media (max-width: 1180px) {
+    .vlogs-page-container {
+        background-image: url('../../assets/background-uri/homepage_nelogat_mediu.png');
+    }
+
+    .vlogs-search-wrapper {
+        width: 55vw;
+    }
+
+    .vlogs-main-layout {
+        gap: 24px;
+    }
+
+    .all-vlogs-card, .most-liked-card {
+        flex: 1;
+        padding: 30px 25px;
+    }
+
+    .all-vlogs-grid {
+        grid-template-columns: 1fr;
+        gap: 30px;
+    }
+
+    .view-vlog-modal {
+        width: 80vw;
+        max-width: 720px;
+        padding: 40px 28px 28px 28px;
+        gap: 12px;
+    }
+
+    .view-vlog-title {
+        font-size: 21px;
+    }
+
+    .edit-card {
+        width: 80vw;
+        padding: 40px 30px 30px 30px;
+    }
+}
+
+
+
+@media (max-width: 600px) {
+    .vlogs-page-container {
+        background-image: url('../../assets/background-uri/homepage_nelogat_tel.png');
+    }
+
+    .vlogs-search-wrapper {
+        width: 85vw;
+        min-width: 0;
+    }
+
+    .vlogs-main-layout {
+        flex-direction: column;
+        align-items: center;
+        width: 90vw;
+        gap: 28px;
+    }
+
+    .most-liked-card {
+        order: -1;
+    }
+
+    .all-vlogs-card, .most-liked-card {
+        width: 100%;
+        padding: 25px 15px;
+        gap: 20px;
+    }
+
+    .all-vlogs-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .header-spacer {
+        display: none;
+    }
+
+    .all-vlogs-header > h2, .most-liked-card > h2 {
+        font-size: 22px;
+    }
+
+    .vlogs-page-container .vlogs-filter-btn {
+        min-width: 105px;
+        height: 40px;
+        padding: 0 14px;
+        font-size: 15px;
+    }
+
+    .all-vlogs-grid, .most-liked-list {
+        display: none;
+    }
+
+    .mobile-carousel-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        width: 100%;
+    }
+
+    .mobile-carousel-content {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .carousel-arrow-btn {
+        width: 24px;
+        height: 24px;
+        object-fit: contain;
+        cursor: pointer;
+        user-select: none;
+    }
+
+    .carousel-arrow-btn:active {
+        transform: scale(0.9);
+    }
+
+    .view-vlog-overlay {
+        padding: 12px;
+    }
+
+    .view-vlog-modal {
+        width: 92vw;
+        max-width: 430px;
+        max-height: 88vh;
+        padding: 38px 16px 20px 16px;
+        gap: 10px;
+        border-radius: 22px;
+    }
+
+    .close-view-vlog-btn {
+        top: 12px;
+        right: 16px;
+        width: 20px;
+        height: 20px;
+    }
+
+    .view-vlog-title {
+        font-size: 17px;
+    }
+
+    .view-vlog-like-box .vlogs-like-icon {
+        width: 22px;
+        height: 22px;
+    }
+
+    .view-vlog-like-box .vlogs-like-count {
+        font-size: 15px;
+    }
+
+    .view-vlog-meta-tags-row {
+        font-size: 11px;
+        gap: 6px 10px;
+    }
+
+    .view-vlog-description-text {
+        font-size: 13px;
+    }
+
+    .view-vlog-comments-count {
+        font-size: 14px;
+    }
+
+    .view-vlog-comment-input {
+        font-size: 13px;
+    }
+
+    .view-vlog-comment-item {
+        padding: 8px 10px;
+        gap: 10px;
+    }
+
+    .view-vlog-comment-avatar {
+        width: 28px;
+        height: 28px;
+        min-width: 28px;
+    }
+
+    .view-vlog-comment-text {
+        font-size: 13px;
+    }
+
+    .edit-card {
+        width: 90vw;
+        padding: 45px 20px 25px 20px;
+        gap: 25px;
+    }
+
+    .edit-top-row {
+        flex-direction: column;
+        gap: 25px;
+    }
+
+    .edit-actions {
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .vlogs-page-container .edit-action-btn {
+        width: 100%;
+    }
+
+    .Navbar {
+        position: relative;
+        padding: 0 24px;
+    }
+
+    .hamburger {
+        display: flex;
+    }
+
+    .vlogs-options {
+        display: none;
+        position: absolute;
+        top: calc(100% + 10px);
+        right: 20px;
+        flex-direction: column;
+        align-items: center;
+        gap: 20px;
+
+        background: var(--backgr_color);
+        padding: 24px 36px;
+        border-radius: 20px;
+        box-shadow: 0px 0px 10px #322E33;
+        z-index: 100;
+    }
+
+    .vlogs-options.open {
+        display: flex;
+    }
+
+    .nav-search-wrapper {
+        width: 210px;
+    }
+}

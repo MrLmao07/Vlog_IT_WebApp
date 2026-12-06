@@ -3,11 +3,12 @@ import { useNavigate } from 'react-router-dom';
 import './Profile.css';
 
 import logo from "../../assets/logo.svg";
-import filter from "../../assets/filter.svg";
-import play from "../../assets/play.svg";
+import filter from "../../assets/filters.png";
+import play from "../../assets/playicon.svg";
 import x from "../../assets/X.svg";
 import like from "../../assets/like.png";
 import liked from "../../assets/liked.png";
+import lupa from "../../assets/lupa.svg";
 
 export default function Profile() {
     let initialUser = {};
@@ -19,7 +20,13 @@ export default function Profile() {
     const [menuOpen, setMenuOpen] = useState(false);
     const [user, setUser] = useState(initialUser);
     const [vlogs, setVlogs] = useState([]);
+    const [allPlatformVlogs, setAllPlatformVlogs] = useState([]);
     const [loading, setLoading] = useState(true);
+
+    const [navSearchOpen, setNavSearchOpen] = useState(false);
+    const [navSearchQuery, setNavSearchQuery] = useState('');
+    const [navSuggestionsOpen, setNavSuggestionsOpen] = useState(false);
+    const navSearchRef = useRef(null);
 
     const [filterOpen, setFilterOpen] = useState(false);
     const [filterSearchText, setFilterSearchText] = useState('');
@@ -32,6 +39,8 @@ export default function Profile() {
     const [editProfilePicPreview, setEditProfilePicPreview] = useState('');
     const [isSavingProfile, setIsSavingProfile] = useState(false);
     const profilePicInputRef = useRef(null);
+
+    const [viewingVlog, setViewingVlog] = useState(null);
 
     const [editingVlog, setEditingVlog] = useState(null);
     const [editTitle, setEditTitle] = useState('');
@@ -79,6 +88,12 @@ export default function Profile() {
                 if (data.vlogs) {
                     setVlogs(data.vlogs);
                 }
+
+                const allRes = await fetch(server + '/vlogs');
+                const allData = await allRes.json();
+                if (allRes.ok && allData.vlogs) {
+                    setAllPlatformVlogs(allData.vlogs);
+                }
             } catch (error) {
                 console.error(error);
             } finally {
@@ -88,6 +103,24 @@ export default function Profile() {
 
         fetchProfileData();
     }, [navigate]);
+
+    useEffect(() => {
+        if (!navSearchOpen) {
+            return;
+        }
+
+        function handleClickOutsideNavSearch(e) {
+            if (navSearchRef.current && !navSearchRef.current.contains(e.target)) {
+                setNavSuggestionsOpen(false);
+                setNavSearchOpen(false);
+            }
+        }
+
+        document.addEventListener('mousedown', handleClickOutsideNavSearch);
+        return () => {
+            document.removeEventListener('mousedown', handleClickOutsideNavSearch);
+        };
+    }, [navSearchOpen]);
 
     useEffect(() => {
         if (!filterOpen) {
@@ -107,6 +140,23 @@ export default function Profile() {
         };
     }, [filterOpen]);
 
+    useEffect(() => {
+        if (!viewingVlog) {
+            return;
+        }
+
+        function handleKeyDown(e) {
+            if (e.key === 'Escape') {
+                setViewingVlog(null);
+            }
+        }
+
+        document.addEventListener('keydown', handleKeyDown);
+        return () => {
+            document.removeEventListener('keydown', handleKeyDown);
+        };
+    }, [viewingVlog]);
+
     function handleLogout() {
         localStorage.removeItem('token');
         localStorage.removeItem('isLoggedIn');
@@ -114,6 +164,87 @@ export default function Profile() {
         setMenuOpen(false);
         navigate('/');
         window.location.reload();
+    }
+
+    function handleSearchClick() {
+        const token = localStorage.getItem('token');
+        if (!token) {
+            setMenuOpen(false);
+            navigate('/signin');
+            return;
+        }
+
+        setNavSearchOpen(true);
+        setNavSuggestionsOpen(true);
+    }
+
+    function handleExecuteSearch() {
+        const trimmed = navSearchQuery.trim();
+        setNavSuggestionsOpen(false);
+        setNavSearchOpen(false);
+        setMenuOpen(false);
+
+        if (trimmed) {
+            navigate('/vlogs?search=' + encodeURIComponent(trimmed));
+        } else {
+            navigate('/vlogs');
+        }
+    }
+
+    function getNavSuggestions() {
+        const query = navSearchQuery.trim().toLowerCase();
+        if (!query) {
+            return [];
+        }
+
+        const sourceList = allPlatformVlogs.length > 0 ? allPlatformVlogs : vlogs;
+        const suggestions = [];
+        for (let i = 0; i < sourceList.length; i++) {
+            const title = sourceList[i].title || '';
+            if (title.toLowerCase().includes(query)) {
+                suggestions.push(sourceList[i]);
+            }
+        }
+        return suggestions;
+    }
+
+    function formatTimeAgo(dateString) {
+        if (!dateString) {
+            return 'Just now';
+        }
+
+        const created = new Date(dateString).getTime();
+        if (Number.isNaN(created)) {
+            return 'Just now';
+        }
+
+        const diffSeconds = Math.max(0, Math.floor((Date.now() - created) / 1000));
+        if (diffSeconds < 60) {
+            return 'Just now';
+        }
+
+        const diffMinutes = Math.floor(diffSeconds / 60);
+        if (diffMinutes < 60) {
+            return diffMinutes + 'm ago';
+        }
+
+        const diffHours = Math.floor(diffMinutes / 60);
+        if (diffHours < 24) {
+            return diffHours + 'h ago';
+        }
+
+        const diffDays = Math.floor(diffHours / 24);
+        if (diffDays < 30) {
+            return diffDays + 'd ago';
+        }
+
+        const diffMonths = Math.floor(diffDays / 30);
+        if (diffMonths < 12) {
+            return diffMonths + 'mo ago';
+        }
+
+        const diffYears = Math.floor(diffMonths / 12);
+        return diffYears + 'y ago';
     }
 
     function openEditProfileModal() {
@@ -263,13 +394,47 @@ export default function Profile() {
         }
     }
 
-    function handleOpenVlog(vlogId) {
-        fetch(server + '/vlogs/' + vlogId + '/view', {
-            method: 'POST',
-            keepalive: true
-        }).catch((error) => console.error(error));
+    async function handleOpenVlog(vlog) {
+        const incrementedVlog = {
+            ...vlog,
+            views: (vlog.views || 0) + 1
+        };
 
-        navigate('/vlogs/' + vlogId);
+        setViewingVlog(incrementedVlog);
+
+        const optimisticList = [];
+        for (let i = 0; i < vlogs.length; i++) {
+            if (vlogs[i]._id === vlog._id) {
+                optimisticList.push(incrementedVlog);
+            } else {
+                optimisticList.push(vlogs[i]);
+            }
+        }
+        setVlogs(optimisticList);
+
+        try {
+            const response = await fetch(server + '/vlogs/' + vlog._id + '/view', {
+                method: 'POST',
+                keepalive: true
+            });
+            const data = await response.json();
+
+            if (response.ok && data.vlog) {
+                setViewingVlog(data.vlog);
+
+                const syncedList = [];
+                for (let i = 0; i < optimisticList.length; i++) {
+                    if (optimisticList[i]._id === vlog._id) {
+                        syncedList.push(data.vlog);
+                    } else {
+                        syncedList.push(optimisticList[i]);
+                    }
+                }
+                setVlogs(syncedList);
+            }
+        } catch (error) {
+            console.error(error);
+        }
     }
 
     function isVlogLiked(vlog) {
@@ -297,30 +462,38 @@ export default function Profile() {
         const alreadyLiked = isVlogLiked(vlog);
         const delta = alreadyLiked ? -1 : 1;
 
+        function buildOptimisticVlog(item) {
+            if (item._id !== vlog._id) {
+                return item;
+            }
+
+            const updatedLikedBy = [];
+            const oldLikedBy = item.likedBy || [];
+            for (let j = 0; j < oldLikedBy.length; j++) {
+                if (oldLikedBy[j].toString() !== currentUserId.toString()) {
+                    updatedLikedBy.push(oldLikedBy[j]);
+                }
+            }
+            if (!alreadyLiked) {
+                updatedLikedBy.push(currentUserId);
+            }
+
+            return {
+                ...item,
+                likes: Math.max(0, (item.likes || 0) + delta),
+                likedBy: updatedLikedBy
+            };
+        }
+
         const optimisticList = [];
         for (let i = 0; i < vlogs.length; i++) {
-            if (vlogs[i]._id === vlog._id) {
-                const updatedLikedBy = [];
-                const oldLikedBy = vlogs[i].likedBy || [];
-                for (let j = 0; j < oldLikedBy.length; j++) {
-                    if (oldLikedBy[j].toString() !== currentUserId.toString()) {
-                        updatedLikedBy.push(oldLikedBy[j]);
-                    }
-                }
-                if (!alreadyLiked) {
-                    updatedLikedBy.push(currentUserId);
-                }
-
-                optimisticList.push({
-                    ...vlogs[i],
-                    likes: Math.max(0, (vlogs[i].likes || 0) + delta),
-                    likedBy: updatedLikedBy
-                });
-            } else {
-                optimisticList.push(vlogs[i]);
-            }
+            optimisticList.push(buildOptimisticVlog(vlogs[i]));
         }
         setVlogs(optimisticList);
+
+        if (viewingVlog && viewingVlog._id === vlog._id) {
+            setViewingVlog(buildOptimisticVlog(viewingVlog));
+        }
 
         try {
             const response = await fetch(server + '/vlogs/' + vlog._id + '/like', {
@@ -350,6 +523,10 @@ export default function Profile() {
                     }
                 }
                 setVlogs(syncedList);
+
+                if (viewingVlog && viewingVlog._id === vlog._id) {
+                    setViewingVlog(data.vlog);
+                }
             }
         } catch (error) {
             console.error(error);
@@ -432,26 +609,24 @@ export default function Profile() {
         const filtered = [];
         for (let i = 0; i < vlogs.length; i++) {
             const vlogTags = vlogs[i].tags || [];
-            let matchesAll = true;
+            let matchesAny = false;
 
             for (let j = 0; j < selectedTags.length; j++) {
                 const target = selectedTags[j].toLowerCase();
-                let found = false;
 
                 for (let k = 0; k < vlogTags.length; k++) {
                     if (vlogTags[k].toLowerCase() === target) {
-                        found = true;
+                        matchesAny = true;
                         break;
                     }
                 }
 
-                if (!found) {
-                    matchesAll = false;
+                if (matchesAny) {
                     break;
                 }
             }
 
-            if (matchesAll) {
+            if (matchesAny) {
                 filtered.push(vlogs[i]);
             }
         }
@@ -517,6 +692,9 @@ export default function Profile() {
             }
 
             setVlogs(updatedList);
+            if (viewingVlog && viewingVlog._id === editingVlog._id) {
+                setViewingVlog(data.vlog);
+            }
             setEditingVlog(null);
             alert(data.message || "Vlog actualizat cu succes!");
         } catch (error) {
@@ -565,6 +743,9 @@ export default function Profile() {
             }
 
             setVlogs(remainingVlogs);
+            if (viewingVlog && viewingVlog._id === vlogId) {
+                setViewingVlog(null);
+            }
             setEditingVlog(null);
         } catch (error) {
             console.error(error);
@@ -574,16 +755,21 @@ export default function Profile() {
 
     let firstLetter = 'U';
     let userName = 'Utilizator';
-    let subscribersCount = 0;
+    let userEmail = '-';
+    let userTelephone = '-';
 
     if (user && user.name) {
         firstLetter = user.name.charAt(0).toUpperCase();
         userName = user.name;
     }
-    if (user && user.subscribers) {
-        subscribersCount = user.subscribers;
+    if (user && user.email) {
+        userEmail = user.email;
+    }
+    if (user && user.telephone) {
+        userTelephone = user.telephone;
     }
 
+    const navSuggestions = getNavSuggestions();
     const matchingTags = getMatchingTags();
     const displayedVlogs = getFilteredVlogs();
     const currentAvatarSrc = editProfilePicPreview || user.profilePic;
@@ -603,8 +789,64 @@ export default function Profile() {
                 </div>
 
                 <div className={`profile-options ${menuOpen ? 'open' : ''}`}>
-                    <p onClick={() => { setMenuOpen(false); navigate('/vlogs'); }}>Search</p>
-                    <p onClick={() => { setMenuOpen(false); navigate('/profile'); }}>Profil</p>
+                    {navSearchOpen ? (
+                        <div className="nav-search-wrapper" ref={navSearchRef}>
+                            <div className="nav-search-bar">
+                                <input
+                                    type="text"
+                                    className="nav-search-input"
+                                    value={navSearchQuery}
+                                    placeholder="Search"
+                                    autoFocus
+                                    onFocus={() => setNavSuggestionsOpen(true)}
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter') {
+                                            handleExecuteSearch();
+                                        } else if (e.key === 'Escape') {
+                                            setNavSuggestionsOpen(false);
+                                            setNavSearchOpen(false);
+                                        }
+                                    }}
+                                    onChange={(e) => {
+                                        setNavSearchQuery(e.target.value);
+                                        setNavSuggestionsOpen(true);
+                                    }}
+                                />
+                                <img
+                                    src={lupa}
+                                    alt="search"
+                                    className="nav-search-icon"
+                                    onClick={handleExecuteSearch}
+                                />
+                            </div>
+
+                            {navSuggestionsOpen && navSuggestions.length > 0 && (
+                                <div className="nav-search-suggestions">
+                                    {navSuggestions.map((item) => (
+                                        <div
+                                            className="nav-suggestion-item"
+                                            key={item._id}
+                                            onClick={() => {
+                                                setNavSearchQuery(item.title);
+                                                setNavSuggestionsOpen(false);
+                                            }}
+                                        >
+                                            {item.title}
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+                    ) : (
+                        <p onClick={handleSearchClick}>Search</p>
+                    )}
+
+                    <p
+                        className="nav-active-item"
+                        onClick={() => { setMenuOpen(false); navigate('/profile'); }}
+                    >
+                        Profil
+                    </p>
                     <p onClick={handleLogout}>Logout</p>
                 </div>
             </div>
@@ -627,7 +869,10 @@ export default function Profile() {
                             </div>
 
                             <div className="profile-sub-row">
-                                <p>Subscribers : {subscribersCount}</p>
+                                <div className="profile-contact-info">
+                                    <p>Email: {userEmail}</p>
+                                    <p>Telefon: {userTelephone}</p>
+                                </div>
                                 <button className="profile-action-btn" onClick={openEditProfileModal}>
                                     Edit Profile
                                 </button>
@@ -698,7 +943,7 @@ export default function Profile() {
                                 const vlogLiked = isVlogLiked(vlog);
                                 return (
                                     <div className="vlog-card" key={vlog._id}>
-                                        <div className="vlog-thumbnail" onClick={() => handleOpenVlog(vlog._id)}>
+                                        <div className="vlog-thumbnail" onClick={() => handleOpenVlog(vlog)}>
                                             {vlog.thumbnail ? (
                                                 <img src={vlog.thumbnail} alt={vlog.title} className="vlog-thumb-media" />
                                             ) : (
@@ -709,7 +954,7 @@ export default function Profile() {
 
                                         <div className="vlog-card-info">
                                             <div className="vlog-title-row">
-                                                <p className="vlog-card-title" onClick={() => handleOpenVlog(vlog._id)}>
+                                                <p className="vlog-card-title" onClick={() => handleOpenVlog(vlog)}>
                                                     {vlog.title}
                                                 </p>
 
@@ -726,7 +971,7 @@ export default function Profile() {
                                             </div>
 
                                             <p className="vlog-card-meta">
-                                                ▶ {vlog.views || 0}
+                                                {vlog.views || 0} views
                                             </p>
                                         </div>
                                     </div>
@@ -736,6 +981,61 @@ export default function Profile() {
                     )}
                 </div>
             </div>
+
+            {viewingVlog && (
+                <div className="view-vlog-overlay" onClick={() => setViewingVlog(null)}>
+                    <div className="view-vlog-modal" onClick={(e) => e.stopPropagation()}>
+                        <img src={x} alt="close" className="close-view-vlog-btn" onClick={() => setViewingVlog(null)} />
+
+                        <div className="view-vlog-video-box">
+                            <video
+                                src={viewingVlog.videoUrl}
+                                poster={viewingVlog.thumbnail || undefined}
+                                controls
+                                autoPlay
+                                className="view-vlog-player"
+                            />
+                        </div>
+
+                        <div className="view-vlog-header-row">
+                            <h2 className="view-vlog-title">{viewingVlog.title}</h2>
+
+                            <div className="vlog-like-box view-vlog-like-box" onClick={() => handleToggleLike(viewingVlog)}>
+                                <img src={isVlogLiked(viewingVlog) ? liked : like} alt="like" className="vlog-like-icon" />
+                                <span className="vlog-like-count">{viewingVlog.likes || 0}</span>
+                            </div>
+                        </div>
+
+                        <div className="view-vlog-meta-tags-row">
+                            <span>{viewingVlog.views || 0} views</span>
+                            <span>{formatTimeAgo(viewingVlog.createdAt)}</span>
+
+                            <div className="view-vlog-inline-tags">
+                                <span className="view-vlog-tags-label">Tags:</span>
+                                <div className="view-vlog-tags-list">
+                                    {viewingVlog.tags && viewingVlog.tags.length > 0 ? (
+                                        viewingVlog.tags.map((tag) => {
+                                            return (
+                                                <span className="view-vlog-tag-pill" key={tag}>
+                                                    {tag}
+                                                </span>
+                                            );
+                                        })
+                                    ) : (
+                                        <span className="view-vlog-tag-pill">NONE</span>
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+
+                        {viewingVlog.description && viewingVlog.description.trim() && (
+                            <p className="view-vlog-description-text">
+                                {viewingVlog.description}
+                            </p>
+                        )}
+                    </div>
+                </div>
+            )}
 
             {editingProfile && (
                 <div className="edit-overlay" onClick={closeEditProfileModal}>

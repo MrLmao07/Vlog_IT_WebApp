@@ -32,12 +32,6 @@ app.use("/uploads", express.static("uploads"));
 app.use("/thumbnails", express.static("thumbnails"));
 app.use("/profile_pics", express.static("profile_pics"));
 
-mongoose.connect("mongodb+srv://octavian2007oti_db_user:g4qOrzKhq6Hj7WX4@workshop.yysu48f.mongodb.net/").then(() => {
-    console.log("Conectare la baza de date reusita!");
-}).catch((e) => {
-    console.log(e);
-});
-
 const userSchema = new mongoose.Schema({
     name: String,
     telephone: String,
@@ -64,6 +58,73 @@ const vlogSchema = new mongoose.Schema({
 });
 
 const vlogModel = mongoose.model('vlogs', vlogSchema);
+
+const commentSchema = new mongoose.Schema({
+    vlogId: { type: mongoose.Schema.Types.ObjectId, ref: 'vlogs', required: true },
+    authorId: { type: mongoose.Schema.Types.ObjectId, ref: 'users', required: true },
+    authorName: { type: String, required: true },
+    authorProfilePic: { type: String, default: "" },
+    text: { type: String, required: true },
+    createdAt: { type: Date, default: Date.now }
+});
+
+const commentModel = mongoose.model('comments', commentSchema);
+
+async function cleanupOrphanedData() {
+    try {
+        const existingUserIds = await userModel.distinct("_id");
+
+        const orphanedVlogs = await vlogModel.find({
+            authorId: { $nin: existingUserIds }
+        });
+
+        for (let i = 0; i < orphanedVlogs.length; i++) {
+            const vlog = orphanedVlogs[i];
+            if (vlog.videoUrl && vlog.videoUrl.includes("/uploads/")) {
+                const fileName = vlog.videoUrl.split("/uploads/")[1];
+                const filePath = path.join("uploads", fileName);
+                if (fs.existsSync(filePath)) {
+                    fs.unlink(filePath, function () {});
+                }
+            }
+            if (vlog.thumbnail && vlog.thumbnail.includes("/thumbnails/")) {
+                const thumbName = vlog.thumbnail.split("/thumbnails/")[1];
+                const thumbPath = path.join("thumbnails", thumbName);
+                if (fs.existsSync(thumbPath)) {
+                    fs.unlink(thumbPath, function () {});
+                }
+            }
+        }
+
+        const deletedVlogsResult = await vlogModel.deleteMany({
+            authorId: { $nin: existingUserIds }
+        });
+
+        const existingVlogIds = await vlogModel.distinct("_id");
+
+        const deletedCommentsResult = await commentModel.deleteMany({
+            $or: [
+                { authorId: { $nin: existingUserIds } },
+                { vlogId: { $nin: existingVlogIds } }
+            ]
+        });
+
+        if (deletedVlogsResult.deletedCount > 0 || deletedCommentsResult.deletedCount > 0) {
+            console.log(
+                `Curățare automată: ${deletedVlogsResult.deletedCount} vloguri orfane și ${deletedCommentsResult.deletedCount} comentarii orfane șterse.`
+            );
+        }
+    } catch (e) {
+        console.log("Eroare la curățarea datelor orfane:", e);
+    }
+}
+
+mongoose.connect("mongodb+srv://octavian2007oti_db_user:g4qOrzKhq6Hj7WX4@workshop.yysu48f.mongodb.net/").then(async () => {
+    console.log("Conectare la baza de date reusita!");
+    await cleanupOrphanedData();
+}).catch((e) => {
+    console.log(e);
+});
 
 function parseTagsStrtok(rawTags) {
     const result = [];
@@ -394,6 +455,13 @@ app.put("/user-profile", requireAuth, function (req, res) {
                 { authorId: req.currentUser._id },
                 { authorName: trimmedName }
             );
+            await commentModel.updateMany(
+                { authorId: req.currentUser._id },
+                {
+                    authorName: trimmedName,
+                    authorProfilePic: req.currentUser.profilePic || ""
+                }
+            );
 
             res.status(200).json({
                 message: "Profil actualizat cu succes!",
@@ -416,9 +484,12 @@ app.put("/user-profile", requireAuth, function (req, res) {
 app.delete("/user-profile", requireAuth, async (req, res) => {
     try {
         const userVlogs = await vlogModel.find({ authorId: req.currentUser._id });
+        const userVlogIds = [];
 
         for (let i = 0; i < userVlogs.length; i++) {
             const vlog = userVlogs[i];
+            userVlogIds.push(vlog._id);
+
             if (vlog.videoUrl && vlog.videoUrl.includes("/uploads/")) {
                 const fileName = vlog.videoUrl.split("/uploads/")[1];
                 const filePath = path.join("uploads", fileName);
@@ -434,6 +505,13 @@ app.delete("/user-profile", requireAuth, async (req, res) => {
                 }
             }
         }
+
+        await commentModel.deleteMany({
+            $or: [
+                { authorId: req.currentUser._id },
+                { vlogId: { $in: userVlogIds } }
+            ]
+        });
 
         await vlogModel.deleteMany({ authorId: req.currentUser._id });
 
@@ -451,6 +529,105 @@ app.delete("/user-profile", requireAuth, async (req, res) => {
     } catch (e) {
         console.log(e);
         res.status(500).json({ error: "Eroare la ștergerea profilului." });
+    }
+});
+
+app.get("/tags", async (req, res) => {
+    const search = req.query.search ? req.query.search.trim().toLowerCase() : "";
+
+    try {
+        const rawTags = await vlogModel.distinct("tags");
+        const uniqueTags = [];
+
+        for (let i = 0; i < rawTags.length; i++) {
+            const tag = (rawTags[i] || "").trim();
+            if (!tag) {
+                continue;
+            }
+
+            let exists = false;
+            for (let j = 0; j < uniqueTags.length; j++) {
+                if (uniqueTags[j].toLowerCase() === tag.toLowerCase()) {
+                    exists = true;
+                    break;
+                }
+            }
+
+            if (!exists) {
+                if (!search || tag.toLowerCase().includes(search)) {
+                    uniqueTags.push(tag);
+                }
+            }
+        }
+
+        res.status(200).json({ tags: uniqueTags });
+    } catch (e) {
+        console.log(e);
+        res.status(500).json({ error: "Eroare la încărcarea tag-urilor." });
+    }
+});
+
+app.get("/vlogs", async (req, res) => {
+    try {
+        const filter = {};
+        const { tags, search } = req.query;
+
+        if (tags && typeof tags === "string" && tags.trim()) {
+            const tagList = parseTagsStrtok(tags);
+            if (tagList.length > 0) {
+                const tagRegexes = [];
+                for (let i = 0; i < tagList.length; i++) {
+                    const escapedTag = tagList[i].replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+                    tagRegexes.push(new RegExp(`^${escapedTag}$`, "i"));
+                }
+                filter.tags = { $in: tagRegexes };
+            }
+        }
+
+        if (search && typeof search === "string" && search.trim()) {
+            const escapedSearch = search.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+            filter.title = { $regex: new RegExp(escapedSearch, "i") };
+        }
+
+        const allVlogs = await vlogModel.find(filter).sort({ createdAt: -1 });
+        res.status(200).json({ vlogs: allVlogs });
+    } catch (e) {
+        console.log(e);
+        res.status(500).json({ error: "Eroare la încărcarea vlogurilor." });
+    }
+});
+
+app.get("/vlogs/top", async (req, res) => {
+    try {
+        const topVlogs = await vlogModel
+            .find()
+            .sort({ likes: -1, createdAt: -1 })
+            .limit(3);
+
+        res.status(200).json({ vlogs: topVlogs });
+    } catch (e) {
+        console.log(e);
+        res.status(500).json({ error: "Eroare la încărcarea topului de vloguri." });
+    }
+});
+
+app.get("/vlogs/:id", async (req, res) => {
+    const { id } = req.params;
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+        return res.status(400).json({ error: "ID-ul vlogului este invalid." });
+    }
+
+    try {
+        const vlog = await vlogModel.findById(id);
+        if (!vlog) {
+            return res.status(404).json({ error: "Vlogul nu a fost găsit." });
+        }
+
+        res.status(200).json({ vlog });
+    } catch (e) {
+        console.log(e);
+        res.status(500).json({ error: "Eroare la încărcarea vlogului." });
     }
 });
 
@@ -579,7 +756,7 @@ app.post("/vlogs/:id/view", async (req, res) => {
             return res.status(404).json({ error: "Vlogul nu a fost găsit." });
         }
 
-        res.status(200).json({ views: updatedVlog.views });
+        res.status(200).json({ views: updatedVlog.views, vlog: updatedVlog });
     } catch (e) {
         console.log(e);
         res.status(500).json({ error: "Eroare la actualizarea vizualizărilor." });
@@ -628,6 +805,99 @@ app.post("/vlogs/:id/like", requireAuth, async (req, res) => {
     }
 });
 
+app.get("/vlogs/:id/comments", async (req, res) => {
+    const { id } = req.params;
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+        return res.status(400).json({ error: "ID-ul vlogului este invalid." });
+    }
+
+    try {
+        const vlog = await vlogModel.findById(id);
+        if (!vlog) {
+            return res.status(404).json({ error: "Vlogul nu a fost găsit." });
+        }
+
+        const comments = await commentModel
+            .find({ vlogId: id })
+            .sort({ createdAt: -1 });
+
+        res.status(200).json({ comments });
+    } catch (e) {
+        console.log(e);
+        res.status(500).json({ error: "Eroare la încărcarea comentariilor." });
+    }
+});
+
+app.post("/vlogs/:id/comments", requireAuth, async (req, res) => {
+    const { id } = req.params;
+    const { text } = req.body;
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+        return res.status(400).json({ error: "ID-ul vlogului este invalid." });
+    }
+
+    if (!text || !text.trim()) {
+        return res.status(400).json({ error: "Te rog să scrii un comentariu." });
+    }
+
+    try {
+        const vlog = await vlogModel.findById(id);
+        if (!vlog) {
+            return res.status(404).json({ error: "Vlogul nu a fost găsit." });
+        }
+
+        const newComment = await commentModel.create({
+            vlogId: id,
+            authorId: req.currentUser._id,
+            authorName: req.currentUser.name,
+            authorProfilePic: req.currentUser.profilePic || "",
+            text: text.trim()
+        });
+
+        res.status(201).json({
+            message: "Comentariu adăugat cu succes!",
+            comment: newComment
+        });
+    } catch (e) {
+        console.log(e);
+        res.status(500).json({ error: "Eroare la salvarea comentariului." });
+    }
+});
+
+app.delete("/vlogs/:id/comments/:commentId", requireAuth, async (req, res) => {
+    const { id, commentId } = req.params;
+
+    if (!mongoose.Types.ObjectId.isValid(id) || !mongoose.Types.ObjectId.isValid(commentId)) {
+        return res.status(400).json({ error: "ID invalid." });
+    }
+
+    try {
+        const vlog = await vlogModel.findById(id);
+        if (!vlog) {
+            return res.status(404).json({ error: "Vlogul nu a fost găsit." });
+        }
+
+        const comment = await commentModel.findOne({ _id: commentId, vlogId: id });
+        if (!comment) {
+            return res.status(404).json({ error: "Comentariul nu a fost găsit." });
+        }
+
+        const isCommentOwnerOrAdmin = checkOwnerOrAdmin(comment.authorId, req.currentUser);
+        const isVlogOwner = vlog.authorId.toString() === req.currentUser._id.toString();
+
+        if (!isCommentOwnerOrAdmin && !isVlogOwner) {
+            return res.status(403).json({ error: "Nu ai permisiunea să ștergi acest comentariu." });
+        }
+
+        await commentModel.findByIdAndDelete(commentId);
+        res.status(200).json({ message: "Comentariu șters cu succes!" });
+    } catch (e) {
+        console.log(e);
+        res.status(500).json({ error: "Eroare la ștergerea comentariului." });
+    }
+});
+
 app.delete("/vlogs/:id", requireAuth, async (req, res) => {
     const { id } = req.params;
 
@@ -645,6 +915,7 @@ app.delete("/vlogs/:id", requireAuth, async (req, res) => {
             return res.status(403).json({ error: "Nu ai permisiunea să ștergi această postare." });
         }
 
+        await commentModel.deleteMany({ vlogId: id });
         await vlogModel.findByIdAndDelete(id);
 
         if (vlog.videoUrl && vlog.videoUrl.includes("/uploads/")) {

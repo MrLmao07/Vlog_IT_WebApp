@@ -27,6 +27,8 @@
     background: var(--backgr_color);
 
     box-shadow: 0px 0px 10px #322E33;
+    position: relative;
+    z-index: 150;
 }
 
 .logo {
@@ -73,8 +75,89 @@
     background-color: #ffffff33;
 }
 
-.profile-options > p:nth-of-type(2) {
+.profile-options > p.nav-active-item {
     border: 2px solid white;
+}
+
+.nav-search-wrapper {
+    position: relative;
+    width: 260px;
+}
+
+.nav-search-bar {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: 38px;
+    border: 2px solid white;
+    border-radius: 20px;
+    background-color: #7a7a7a;
+    padding: 0 14px;
+    box-sizing: border-box;
+    box-shadow: 0px 0px 10px #322E33;
+}
+
+.nav-search-input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    background: transparent;
+    color: white;
+    font-family: "Montserrat", sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    outline: none;
+    caret-color: white;
+}
+
+.nav-search-input::placeholder {
+    color: #ffffffcc;
+}
+
+.nav-search-icon {
+    width: 18px;
+    height: 18px;
+    object-fit: contain;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: transform 0.2s ease;
+}
+
+.nav-search-icon:hover {
+    transform: scale(1.12);
+}
+
+.nav-search-suggestions {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    right: 0;
+    background-color: #525252;
+    border: 2px solid white;
+    border-radius: 15px;
+    padding: 8px;
+    box-shadow: 0px 0px 10px #322E33;
+    z-index: 200;
+
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    max-height: 200px;
+    overflow-y: auto;
+}
+
+.nav-suggestion-item {
+    padding: 8px 12px;
+    border-radius: 10px;
+    color: white;
+    font-family: "Montserrat", sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.nav-suggestion-item:hover {
+    background-color: #ffffff33;
 }
 
 .hamburger {
@@ -193,7 +276,13 @@
     gap: 30px;
 }
 
-.profile-sub-row > p {
+.profile-contact-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.profile-contact-info > p {
     font-size: 15px;
     font-weight: 600;
     margin: 0;
@@ -236,8 +325,8 @@
 }
 
 .profile-page-container .filter-btn > img {
-    width: 20px;
-    height: 20px;
+    width: 25px;
+    height: 25px;
     object-fit: contain;
 }
 
@@ -534,6 +623,147 @@
 
 
 
+.view-vlog-overlay {
+    position: fixed;
+    inset: 0;
+    background-color: #00000066;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 210;
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+.view-vlog-modal {
+    position: relative;
+    width: 58vw;
+    max-width: 880px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: var(--backgr_color);
+    border-radius: 25px;
+    box-shadow: 0px 0px 15px #322E33;
+    padding: 45px 40px 35px 40px;
+    box-sizing: border-box;
+    color: white;
+    font-family: "Montserrat", sans-serif;
+
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    animation: entryProfile 0.25s ease-out forwards;
+}
+
+.close-view-vlog-btn {
+    position: absolute;
+    top: 16px;
+    right: 20px;
+    width: 22px;
+    height: 22px;
+    cursor: pointer;
+    transition: transform 0.2s ease;
+    z-index: 5;
+}
+
+.close-view-vlog-btn:hover {
+    transform: scale(1.15);
+}
+
+.view-vlog-video-box {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: 16px;
+    overflow: hidden;
+    background-color: #000000;
+    box-shadow: 0px 0px 10px #322E33;
+    flex-shrink: 0;
+}
+
+.view-vlog-player {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+}
+
+.view-vlog-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-top: 2px;
+}
+
+.view-vlog-title {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    font-size: 24px;
+    font-weight: 700;
+    word-break: break-word;
+}
+
+.view-vlog-like-box .vlog-like-icon {
+    width: 28px;
+    height: 28px;
+}
+
+.view-vlog-like-box .vlog-like-count {
+    font-size: 18px;
+}
+
+.view-vlog-meta-tags-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #ffffffeb;
+}
+
+.view-vlog-inline-tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.view-vlog-tags-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: white;
+    white-space: nowrap;
+}
+
+.view-vlog-tags-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.view-vlog-tag-pill {
+    background-color: #322E33;
+    color: white;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 12px;
+    border-radius: 12px;
+}
+
+.view-vlog-description-text {
+    margin: 4px 0 0 0;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.45;
+    white-space: pre-wrap;
+    word-break: break-word;
+    color: #fffffff2;
+}
+
+
+
 .edit-overlay {
     position: fixed;
     inset: 0;
@@ -790,6 +1020,17 @@
         gap: 25px;
     }
 
+    .view-vlog-modal {
+        width: 80vw;
+        max-width: 720px;
+        padding: 40px 28px 28px 28px;
+        gap: 12px;
+    }
+
+    .view-vlog-title {
+        font-size: 21px;
+    }
+
     .edit-card {
         width: 80vw;
         padding: 40px 30px 30px 30px;
@@ -848,6 +1089,48 @@
         gap: 22px;
     }
 
+    .view-vlog-overlay {
+        padding: 12px;
+    }
+
+    .view-vlog-modal {
+        width: 92vw;
+        max-width: 430px;
+        max-height: 88vh;
+        padding: 38px 16px 20px 16px;
+        gap: 10px;
+        border-radius: 22px;
+    }
+
+    .close-view-vlog-btn {
+        top: 12px;
+        right: 16px;
+        width: 20px;
+        height: 20px;
+    }
+
+    .view-vlog-title {
+        font-size: 17px;
+    }
+
+    .view-vlog-like-box .vlog-like-icon {
+        width: 22px;
+        height: 22px;
+    }
+
+    .view-vlog-like-box .vlog-like-count {
+        font-size: 15px;
+    }
+
+    .view-vlog-meta-tags-row {
+        font-size: 11px;
+        gap: 6px 10px;
+    }
+
+    .view-vlog-description-text {
+        font-size: 13px;
+    }
+
     .edit-card {
         width: 90vw;
         padding: 45px 20px 25px 20px;
@@ -895,5 +1178,9 @@
 
     .profile-options.open {
         display: flex;
+    }
+
+    .nav-search-wrapper {
+        width: 210px;
     }
 }

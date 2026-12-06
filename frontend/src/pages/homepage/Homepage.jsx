@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import './Homepage.css'
 
 import logo from "../../assets/logo.svg"
+import lupa from "../../assets/lupa.svg"
 import insta from "../../assets/socials/instagram.svg"
 import facebook from "../../assets/socials/facebook.svg"
 import yt from "../../assets/socials/yt.svg"
@@ -13,20 +14,107 @@ import vlogs_word from "../../assets/vlogs_word.svg"
 export default function Homepage() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [isLoggedIn, setIsLoggedIn] = useState(
-    () => localStorage.getItem('isLoggedIn') === 'true'
+    () => localStorage.getItem('isLoggedIn') === 'true' && Boolean(localStorage.getItem('token'))
   )
+
+  const [navSearchOpen, setNavSearchOpen] = useState(false)
+  const [navSearchQuery, setNavSearchQuery] = useState('')
+  const [navSuggestionsOpen, setNavSuggestionsOpen] = useState(false)
+  const [allVlogs, setAllVlogs] = useState([])
+  const navSearchRef = useRef(null)
 
   const navigate = useNavigate()
   const server = 'http://localhost:6969';
+
+  useEffect(() => {
+    if (!isLoggedIn || !navSearchOpen || allVlogs.length > 0) {
+      return;
+    }
+
+    async function fetchVlogsForSuggestions() {
+      try {
+        const response = await fetch(server + '/vlogs');
+        const data = await response.json();
+        if (response.ok && data.vlogs) {
+          setAllVlogs(data.vlogs);
+        }
+      } catch (error) {
+        console.error(error);
+      }
+    }
+
+    fetchVlogsForSuggestions();
+  }, [isLoggedIn, navSearchOpen, allVlogs.length]);
+
+  useEffect(() => {
+    if (!navSearchOpen) {
+      return;
+    }
+
+    function handleClickOutsideSearch(e) {
+      if (navSearchRef.current && !navSearchRef.current.contains(e.target)) {
+        setNavSuggestionsOpen(false);
+        setNavSearchOpen(false);
+      }
+    }
+
+    document.addEventListener('mousedown', handleClickOutsideSearch);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutsideSearch);
+    };
+  }, [navSearchOpen]);
 
   function handleLogout() {
     localStorage.removeItem('token');
     localStorage.removeItem('isLoggedIn');
     localStorage.removeItem('user');
     setIsLoggedIn(false);
+    setNavSearchOpen(false);
     setMenuOpen(false);
     window.location.reload();
   }
+
+  function handleSearchClick() {
+    if (!isLoggedIn) {
+      setMenuOpen(false);
+      navigate('/signin');
+      return;
+    }
+
+    setNavSearchOpen(true);
+    setNavSuggestionsOpen(true);
+  }
+
+  function handleExecuteSearch() {
+    const trimmed = navSearchQuery.trim();
+    setNavSuggestionsOpen(false);
+    setNavSearchOpen(false);
+    setMenuOpen(false);
+
+    if (trimmed) {
+      navigate('/vlogs?search=' + encodeURIComponent(trimmed));
+    } else {
+      navigate('/vlogs');
+    }
+  }
+
+  function getTitleSuggestions() {
+    const query = navSearchQuery.trim().toLowerCase();
+    if (!query) {
+      return [];
+    }
+
+    const suggestions = [];
+    for (let i = 0; i < allVlogs.length; i++) {
+      const title = allVlogs[i].title || '';
+      if (title.toLowerCase().includes(query)) {
+        suggestions.push(allVlogs[i]);
+      }
+    }
+    return suggestions;
+  }
+
+  const titleSuggestions = getTitleSuggestions();
 
   return (
     <div className="homepage-container">
@@ -49,7 +137,57 @@ export default function Homepage() {
           </div>
       
           <div className={`optiuni ${menuOpen ? 'open' : ''}`}>
-              <p>Search</p>
+              {isLoggedIn && navSearchOpen ? (
+                <div className="nav-search-wrapper" ref={navSearchRef}>
+                  <div className="nav-search-bar">
+                    <input
+                      type="text"
+                      className="nav-search-input"
+                      value={navSearchQuery}
+                      placeholder="Search"
+                      autoFocus
+                      onFocus={() => setNavSuggestionsOpen(true)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          handleExecuteSearch();
+                        } else if (e.key === 'Escape') {
+                          setNavSuggestionsOpen(false);
+                          setNavSearchOpen(false);
+                        }
+                      }}
+                      onChange={(e) => {
+                        setNavSearchQuery(e.target.value);
+                        setNavSuggestionsOpen(true);
+                      }}
+                    />
+                    <img
+                      src={lupa}
+                      alt="search"
+                      className="nav-search-icon"
+                      onClick={handleExecuteSearch}
+                    />
+                  </div>
+
+                  {navSuggestionsOpen && titleSuggestions.length > 0 && (
+                    <div className="nav-search-suggestions">
+                      {titleSuggestions.map((item) => (
+                        <div
+                          className="nav-suggestion-item"
+                          key={item._id}
+                          onClick={() => {
+                            setNavSearchQuery(item.title);
+                            setNavSuggestionsOpen(false);
+                          }}
+                        >
+                          {item.title}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <p onClick={handleSearchClick}>Search</p>
+              )}
               
               {isLoggedIn ? (
                 <>
@@ -68,7 +206,7 @@ export default function Homepage() {
       {isLoggedIn ? (
         <div className="Layout-container">
           <div className="center-logo-wrapper">
-            <div className="center-logo">
+            <div className="center-logo" onClick={() => {navigate('/vlogs');}}>
               <img src={logo_mare} alt="logo mare"/>
               <img src={vlogs_word} alt="vlogs"/>
             </div>

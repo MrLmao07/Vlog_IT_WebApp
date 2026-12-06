@@ -93,7 +93,7 @@ export default function SignUpPage() {
                 </div>
 
                 <div className={`options ${menuOpen ? 'open' : ''}`}>
-                    <p>Search</p>
+                    <p onClick={() => { setMenuOpen(false); navigate('/signin'); }}>Search</p>
                     <p onClick={() => { setMenuOpen(false); navigate('/signin'); }}>Login</p>
                     <p onClick={() => { setMenuOpen(false); navigate('/signup'); }}>Register</p>
                 </div>

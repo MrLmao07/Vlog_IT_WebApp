@@ -6,7 +6,6 @@ import './index.css'
 import App from './App.jsx'
 import Homepage from './pages/homepage/Homepage.jsx'
 import VlogsPage from './pages/vlogs_page/VlogsPage.jsx'
-import ViewVlog from './pages/view_vlog/ViewVlog.jsx'
 import Profile from './pages/profile/Profile.jsx'
 import PostVlog from './pages/post_vlog/PostVlog.jsx'
 import SignIn from './pages/sign_in/SignIn.jsx'
@@ -25,11 +24,11 @@ const router = createBrowserRouter([
       },
       {
         path: 'vlogs',
-        element: <VlogsPage />,
-      },
-      {
-        path: 'vlogs/:id',
-        element: <ViewVlog />,
+        element: (
+          <ProtectedRoute>
+            <VlogsPage />
+          </ProtectedRoute>
+        ),
       },
       {
         path: 'profile',

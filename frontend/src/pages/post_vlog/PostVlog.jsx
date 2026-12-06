@@ -1,10 +1,11 @@
-import { useState, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import './PostVlog.css';
 
 import logo from "../../assets/logo.svg";
 import agrafa from "../../assets/agrafa.svg";
 import x from "../../assets/X.svg";
+import lupa from "../../assets/lupa.svg";
 
 export default function PostVlog() {
     const [menuOpen, setMenuOpen] = useState(false);
@@ -18,6 +19,12 @@ export default function PostVlog() {
     const [tags, setTags] = useState('');
     const [isUploading, setIsUploading] = useState(false);
 
+    const [navSearchOpen, setNavSearchOpen] = useState(false);
+    const [navSearchQuery, setNavSearchQuery] = useState('');
+    const [navSuggestionsOpen, setNavSuggestionsOpen] = useState(false);
+    const [allVlogs, setAllVlogs] = useState([]);
+    const navSearchRef = useRef(null);
+
     const videoInputRef = useRef(null);
     const thumbnailInputRef = useRef(null);
     const navigate = useNavigate();
@@ -30,6 +37,44 @@ export default function PostVlog() {
         navigate('/signin');
     }
 
+    useEffect(() => {
+        if (!navSearchOpen || allVlogs.length > 0) {
+            return;
+        }
+
+        async function fetchVlogsForSuggestions() {
+            try {
+                const response = await fetch(server + '/vlogs');
+                const data = await response.json();
+                if (response.ok && data.vlogs) {
+                    setAllVlogs(data.vlogs);
+                }
+            } catch (error) {
+                console.error(error);
+            }
+        }
+
+        fetchVlogsForSuggestions();
+    }, [navSearchOpen, allVlogs.length]);
+
+    useEffect(() => {
+        if (!navSearchOpen) {
+            return;
+        }
+
+        function handleClickOutsideSearch(e) {
+            if (navSearchRef.current && !navSearchRef.current.contains(e.target)) {
+                setNavSuggestionsOpen(false);
+                setNavSearchOpen(false);
+            }
+        }
+
+        document.addEventListener('mousedown', handleClickOutsideSearch);
+        return () => {
+            document.removeEventListener('mousedown', handleClickOutsideSearch);
+        };
+    }, [navSearchOpen]);
+
     function handleLogout() {
         localStorage.removeItem('token');
         localStorage.removeItem('isLoggedIn');
@@ -37,6 +82,47 @@ export default function PostVlog() {
         setMenuOpen(false);
         navigate('/');
         window.location.reload();
+    }
+
+    function handleSearchClick() {
+        const token = localStorage.getItem('token');
+        if (!token) {
+            setMenuOpen(false);
+            navigate('/signin');
+            return;
+        }
+
+        setNavSearchOpen(true);
+        setNavSuggestionsOpen(true);
+    }
+
+    function handleExecuteSearch() {
+        const trimmed = navSearchQuery.trim();
+        setNavSuggestionsOpen(false);
+        setNavSearchOpen(false);
+        setMenuOpen(false);
+
+        if (trimmed) {
+            navigate('/vlogs?search=' + encodeURIComponent(trimmed));
+        } else {
+            navigate('/vlogs');
+        }
+    }
+
+    function getTitleSuggestions() {
+        const query = navSearchQuery.trim().toLowerCase();
+        if (!query) {
+            return [];
+        }
+
+        const suggestions = [];
+        for (let i = 0; i < allVlogs.length; i++) {
+            const title = allVlogs[i].title || '';
+            if (title.toLowerCase().includes(query)) {
+                suggestions.push(allVlogs[i]);
+            }
+        }
+        return suggestions;
     }
 
     function openVideoExplorer() {
@@ -199,6 +285,8 @@ export default function PostVlog() {
         }
     }
 
+    const titleSuggestions = getTitleSuggestions();
+
     return (
         <div className="post-vlog-page-container">
             <div className="Navbar">
@@ -214,8 +302,64 @@ export default function PostVlog() {
                 </div>
 
                 <div className={`post-vlog-options ${menuOpen ? 'open' : ''}`}>
-                    <p onClick={() => { setMenuOpen(false); navigate('/vlogs'); }}>Search</p>
-                    <p onClick={() => { setMenuOpen(false); navigate('/profile'); }}>Profil</p>
+                    {navSearchOpen ? (
+                        <div className="nav-search-wrapper" ref={navSearchRef}>
+                            <div className="nav-search-bar">
+                                <input
+                                    type="text"
+                                    className="nav-search-input"
+                                    value={navSearchQuery}
+                                    placeholder="Search"
+                                    autoFocus
+                                    onFocus={() => setNavSuggestionsOpen(true)}
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter') {
+                                            handleExecuteSearch();
+                                        } else if (e.key === 'Escape') {
+                                            setNavSuggestionsOpen(false);
+                                            setNavSearchOpen(false);
+                                        }
+                                    }}
+                                    onChange={(e) => {
+                                        setNavSearchQuery(e.target.value);
+                                        setNavSuggestionsOpen(true);
+                                    }}
+                                />
+                                <img
+                                    src={lupa}
+                                    alt="search"
+                                    className="nav-search-icon"
+                                    onClick={handleExecuteSearch}
+                                />
+                            </div>
+
+                            {navSuggestionsOpen && titleSuggestions.length > 0 && (
+                                <div className="nav-search-suggestions">
+                                    {titleSuggestions.map((item) => (
+                                        <div
+                                            className="nav-suggestion-item"
+                                            key={item._id}
+                                            onClick={() => {
+                                                setNavSearchQuery(item.title);
+                                                setNavSuggestionsOpen(false);
+                                            }}
+                                        >
+                                            {item.title}
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+                    ) : (
+                        <p onClick={handleSearchClick}>Search</p>
+                    )}
+
+                    <p
+                        className={!navSearchOpen ? 'nav-active-item' : ''}
+                        onClick={() => { setMenuOpen(false); navigate('/profile'); }}
+                    >
+                        Profil
+                    </p>
                     <p onClick={handleLogout}>Logout</p>
                 </div>
             </div>
