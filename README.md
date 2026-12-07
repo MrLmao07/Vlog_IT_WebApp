@@ -48,8 +48,8 @@
 - **Header / Navbar Stateful:** Prezent pe toate paginile; afișează `Login` și `Register` pentru vizitatori, iar pentru utilizatorii autentificați le înlocuiește cu `Profil` și `Logout`. Evidențiază pagina activă și integrează o bară de `Search` interactivă cu sugestii live.
 - **Register (`/signup`):** Formular cu validări pe frontend și backend (câmpuri obligatorii, doar cifre la telefon, format valid de email, parolă confirmată și verificare de unicitate în baza de date pentru nume, telefon și email).
 - **Login (`/signin`):** Autentificare pe bază de email și parolă, salvare sesiune în `localStorage` prin JWT și redirecționare automată către pagina de profil.
-- **Authorization:** Protecția rutelor private (`/profile`, `/post-vlog`) în frontend și verificarea token-ului + a permisiunilor (owner sau admin) pe backend folosind coduri HTTP corespunzătoare (`401`, `403`, `404`, `409`).
-- **Profile (`/profile`):** Card cu informațiile contului (nume, email, telefon, badge `ADMIN`, contor de _Subscribers_) și grid responsive cu vlogurile postate de utilizator.
+- **Authorization:** Protecția rutelor private (`/vlogs`, `/profile`, `/post-vlog`) în frontend și verificarea token-ului + a permisiunilor (owner sau admin) pe backend folosind coduri HTTP corespunzătoare (`401`, `403`, `404`, `409`).
+- **Profile (`/profile`):** Card cu informațiile contului (nume, email, telefon, badge `ADMIN`, poză de profil) și grid responsive cu vlogurile postate de utilizator.
 - **Adding New Vlog (`/post-vlog`):** Formular pentru publicarea vlogurilor cu titlu, descriere și tag-uri.
 - **Leaderboard (`MOST LIKED`):** Secțiune dedicată în pagina principală de vloguri care afișează top 3 cele mai apreciate videoclipuri, sortate descrescător după numărul de like-uri.
 - **Liking Vlogs:** Sistem de like/unlike cu schimbare vizuală instantă a iconiței și persistență în baza de date.
@@ -78,7 +78,7 @@
 Pentru autentificare și menținerea sesiunii între refresh-uri am implementat fluxul bazat pe **JSON Web Tokens (JWT)**, urmând bunele practici din documentația studiată (_JWT — GeeksforGeeks_ și _Traefik Enterprise: JWT Authentication_):
 
 1. **Generare și Stocare:** La înregistrare (`POST /user-post`) sau autentificare (`POST /user-login`), backend-ul semnează un token cu `jwt.sign({ id, admin }, JWT_SECRET, { expiresIn: "7d" })`. Frontend-ul salvează în `localStorage` cheia `token`, obiectul serializat `user` și flag-ul `isLoggedIn`.
-2. **Protecția Rutelor în Frontend (`ProtectedRoute.jsx`):** Rutele `/profile` și `/post-vlog` sunt învelite într-o componentă `ProtectedRoute` care verifică existența token-ului în `localStorage`. Dacă lipsește, utilizatorul este redirecționat instant către `/signin`.
+2. **Protecția Rutelor în Frontend (`ProtectedRoute.jsx`):** Rutele `/vlogs`, `/profile` și `/post-vlog` sunt învelite într-o componentă `ProtectedRoute` care verifică existența token-ului în `localStorage`. Dacă lipsește, utilizatorul este redirecționat instant către `/signin`.
 3. **Validarea pe Backend (`requireAuth`):** Toate rutele protejate primesc header-ul `Authorization: Bearer <token>`. Middleware-ul `requireAuth` verifică semnătura token-ului cu `jwt.verify` și reîncarcă utilizatorul din MongoDB (`req.currentUser`), astfel încât eventualele modificări de rol (`admin`) să se reflecte imediat, fără a aștepta expirarea token-ului. Dacă token-ul lipsește sau a expirat, serverul răspunde cu `401 Unauthorized`, iar frontend-ul golește `localStorage` și redirecționează spre login.
 
 ### Controlul Accesului (`checkOwnerOrAdmin`) și Coduri de Status HTTP
@@ -111,7 +111,7 @@ Deoarece videoclipurile, thumbnail-urile și pozele de profil sunt încărcate d
 ### UI/UX și Responsive Design
 
 - Interfața respectă design-ul din Figma și este adaptată prin media queries pentru trei praguri: **Desktop** (`> 1180px`), **Tabletă / 1x1** (`<= 1180px`) și **Telefon** (`<= 600px`).
-- Pe mobil, barele de navigare folosesc un meniu hamburger animat, iar listele de vloguri se transformă în carusele interactive cu săgeți de navigare.
+- Pe mobil, barele de navigare folosesc un meniu hamburger animat, iar în pagina principală de vloguri listele se transformă în carusele interactive cu săgeți de navigare.
 - În formularele de autentificare am rezolvat problema stilului implicit de _browser autocomplete_ (care acoperea fundalul albastru cu o casetă albă) printr-o tranziție CSS cu întârziere mare pe `:-webkit-autofill`.
 
 ---
@@ -138,4 +138,4 @@ Deoarece videoclipurile, thumbnail-urile și pozele de profil sunt încărcate d
 
 - Mi-a plăcut foarte mult și mi s-a părut extrem de interesant să lucrez la un asemenea proiect de unul singur, văzând cum fiecare componentă prinde contur pas cu pas.
 - Faptul că am abordat totul individual, fără colegi de echipă cu care să împart responsabilitățile, mi-a arătat cât de valoroasă este colaborarea într-o echipă la un proiect real.
-- Deși m-am simțit puțin presat de timp, dat fiind faptul că această probă s-a suprapus cu perioada de parțiale de la facultate, mi-a făcut o reală plăcere să lucrez la aplicație și sunt încrezător că am reușit să realizez un produs bun și calitativ.
+- Deși m-am simtit puțin presat de timp, dat fiind faptul că această probă s-a suprapus cu perioada de parțiale de la facultate, mi-a făcut o reală plăcere să lucrez la aplicație și sunt încrezător că am reușit să realizez un produs bun și calitativ.

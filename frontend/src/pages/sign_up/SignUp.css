@@ -220,7 +220,7 @@ button:active {
 
 
 @media (max-width: 600px) {
-    .auth-auth-page-container {
+    .auth-page-container {
         background-image: url('../../assets/background-uri/homepage_nelogat_tel.png');
     }
 
