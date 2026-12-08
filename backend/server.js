@@ -1,3 +1,4 @@
+import "dotenv/config";
 import dns from "node:dns";
 dns.setServers(["8.8.8.8", "1.1.1.1"]);
 
@@ -11,7 +12,7 @@ import path from "node:path";
 
 const app = express();
 const PORT = 6969;
-const JWT_SECRET = process.env.JWT_SECRET || "cheie_secreta_vlog_it_2026_nu_o_publica";
+const JWT_SECRET = process.env.JWT_SECRET;
 
 if (!fs.existsSync("uploads")) {
     fs.mkdirSync("uploads");
@@ -119,7 +120,7 @@ async function cleanupOrphanedData() {
     }
 }
 
-mongoose.connect("mongodb+srv://octavian2007oti_db_user:g4qOrzKhq6Hj7WX4@workshop.yysu48f.mongodb.net/").then(async () => {
+mongoose.connect(process.env.MONGODB_URI).then(async () => {
     console.log("Conectare la baza de date reusita!");
     await cleanupOrphanedData();
 }).catch((e) => {
